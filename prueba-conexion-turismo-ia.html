@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prueba de conexión – TURISMO IA</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f2f6f5;color:#173047;max-width:780px;margin:36px auto;padding:0 18px}
+main{background:white;border-radius:18px;padding:28px;box-shadow:0 8px 28px #17304714}
+h1{color:#145b66;margin-top:0}p{line-height:1.5}.note{color:#526772;font-size:.92rem}
+label{display:block;margin:16px 0 6px;font-weight:bold}
+input,textarea,select{width:100%;box-sizing:border-box;padding:12px;border:1px solid #bdcbd0;border-radius:9px;font:inherit}
+textarea{min-height:110px}button{margin-top:18px;padding:13px 22px;border:0;border-radius:9px;background:#173047;color:white;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}#status{margin-top:18px;padding:12px;border-radius:9px;background:#eef4f2;white-space:pre-wrap}
+#answer{margin-top:14px;padding:16px;border-left:4px solid #26978a;background:#f5faf8;border-radius:8px;white-space:pre-wrap;line-height:1.55}
+</style></head>
+<body><main>
+<h1>Prueba de conexión de TURISMO IA</h1>
+<p>Esta página envía una consulta de prueba al servidor de Cloudflare y muestra la respuesta de OpenAI.</p>
+<p class="note">No escribas ni pegues aquí tu clave API. La clave permanece protegida en Cloudflare.</p>
+<label for="year">Año</label><select id="year"><option>3.º año</option><option>4.º año</option><option>5.º año</option></select>
+<label for="subject">Espacio curricular</label><input id="subject" value="Introducción al Turismo">
+<label for="question">Consulta de prueba</label><textarea id="question">Explicame qué es el sistema turístico y dame un ejemplo relacionado con la Villa 25 de Mayo, San Rafael.</textarea>
+<button id="send">Enviar consulta de prueba</button>
+<div id="status" role="status">Listo para probar la conexión.</div><div id="answer" hidden></div>
+</main>
+<script>
+const API_URL="https://turismo-ia-api.nelrodo45.workers.dev/chat";
+const sendButton=document.getElementById("send"),statusBox=document.getElementById("status"),answerBox=document.getElementById("answer");
+sendButton.addEventListener("click",async()=>{
+sendButton.disabled=true;answerBox.hidden=true;answerBox.textContent="";statusBox.textContent="Enviando consulta al servidor…";
+const payload={question:document.getElementById("question").value.trim(),year:document.getElementById("year").value,subject:document.getElementById("subject").value.trim(),profile:"Estudiante",mode:"Explicarme un tema"};
+if(!payload.question){statusBox.textContent="Escribí una consulta antes de enviarla.";sendButton.disabled=false;return;}
+try{
+const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+const data=await response.json();
+if(!response.ok||!data.ok){statusBox.textContent="El servidor respondió con un error (HTTP "+response.status+").";answerBox.textContent=data.error||"No se recibió una respuesta válida.";answerBox.hidden=false;return;}
+statusBox.textContent="Conexión correcta: el servidor recibió la consulta y devolvió una respuesta.";answerBox.textContent=data.answer;answerBox.hidden=false;
+}catch(error){statusBox.textContent="No se pudo completar la conexión. Puede ser un problema de CORS, red o publicación.";answerBox.textContent=String(error);answerBox.hidden=false;}
+finally{sendButton.disabled=false;}
+});
+</script></body></html>
