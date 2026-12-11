@@ -63,7 +63,8 @@ function updateSubjects() {
 // Convierte texto Markdown en nodos HTML seguros.
 // No utiliza innerHTML: el contenido de Gemini se agrega mediante APIs del DOM.
 function appendInline(parent, source) {
-  const text = String(source || "");
+  // Normaliza saltos HTML que algunos modelos devuelven como entidades.
+  const text = String(source || "").replace(/&lt;br\s*\/?&gt;/gi, "<br>");
   const tokenPattern = /(<br\s*\/?\s*>|`[^`]+`|\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|_[^_]+_|\[[^\]]+\]\((https?:\/\/[^\s)]+)\))/gi;
   let lastIndex = 0;
   let match;
@@ -119,10 +120,11 @@ function renderAnswer(container, text) {
   let list = null;
   let codeBlock = null;
   let table = null;
+  let tableColumnCount = 0;
 
   const closeParagraph = () => { paragraph = null; };
   const closeList = () => { list = null; };
-  const closeTable = () => { table = null; };
+  const closeTable = () => { table = null; tableColumnCount = 0; };
 
   const addParagraphLine = line => {
     if (!paragraph) {
@@ -148,9 +150,16 @@ function renderAnswer(container, text) {
 
   const appendTableRow = (row, isHeader = false) => {
     const tr = document.createElement("tr");
-    row.forEach(cellText => {
+    const normalizedRow = row.slice(0, tableColumnCount);
+    while (normalizedRow.length < tableColumnCount) normalizedRow.push("");
+    normalizedRow.forEach(cellText => {
       const cell = document.createElement(isHeader ? "th" : "td");
-      appendInline(cell, cellText);
+      if (cellText.trim()) appendInline(cell, cellText);
+      else {
+        cell.textContent = "—";
+        cell.className = "empty-cell";
+        cell.setAttribute("aria-label", "Sin información en la respuesta");
+      }
       tr.appendChild(cell);
     });
     (isHeader ? table.querySelector("thead") : table.querySelector("tbody")).appendChild(tr);
@@ -233,6 +242,8 @@ function renderAnswer(container, text) {
       closeTable();
 
       table = document.createElement("table");
+      tableColumnCount = splitTableRow(line).length;
+      table.className = "response-table";
       const thead = document.createElement("thead");
       const tbody = document.createElement("tbody");
       table.append(thead, tbody);
