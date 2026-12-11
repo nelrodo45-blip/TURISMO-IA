@@ -200,3 +200,52 @@ textarea:disabled{opacity:.7}
 @media (max-width: 420px) {
   .table-scroll table { min-width: 600px; }
 }
+
+/* =========================================================
+   TURISMO IA – Segunda mejora de tablas
+   Mantiene las columnas legibles y desplaza SOLO la tabla
+   cuando el panel disponible no alcanza para mostrarla.
+   ========================================================= */
+.reply .table-scroll {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  padding-bottom: 7px;
+}
+.reply .table-scroll table {
+  display: table;
+  width: max-content;
+  min-width: 960px;
+  max-width: none;
+  table-layout: auto;
+  border-collapse: collapse;
+}
+.reply .table-scroll th,
+.reply .table-scroll td {
+  min-width: 155px;
+  max-width: 260px;
+  padding: 11px 12px;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+  vertical-align: top;
+}
+.reply .table-scroll th:first-child,
+.reply .table-scroll td:first-child { min-width: 145px; }
+.reply .table-scroll th { position: static; line-height: 1.35; }
+@media (max-width: 760px) {
+  .reply .table-scroll table { min-width: 900px; }
+  .reply .table-scroll th,
+  .reply .table-scroll td {
+    min-width: 145px;
+    max-width: 230px;
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+}
