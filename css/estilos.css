@@ -281,3 +281,37 @@ textarea:disabled{opacity:.7}
 @media print{
   .answer-actions{display:none!important}
 }
+
+
+/* TURISMO IA 2.0: historial de sesión y exportación institucional */
+.chathead { align-items: center; }
+.chathead .clear-history {
+  margin-left: 0; border: 1px solid #d7e6df; border-radius: 8px;
+  background: #f6faf8; color: #1d716c; padding: 8px 11px;
+  font: 700 12px 'DM Sans', sans-serif; cursor: pointer;
+}
+.chathead .clear-history:hover { background: #eaf4ef; }
+.answer-actions {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 9px;
+  margin-top: 18px; padding-top: 13px; border-top: 1px solid #d8e5df;
+}
+.answer-actions .export-label { flex-basis: 100%; color: #536978; font-size: 12px; font-weight: 700; }
+.answer-actions button {
+  border: 1px solid #1d716c; border-radius: 8px; background: #fff;
+  color: #1d716c; padding: 9px 12px; font: 700 12px 'DM Sans', sans-serif; cursor: pointer;
+}
+.answer-actions button:hover { background: #edf7f2; }
+.completion-warning {
+  margin: 14px 0 0; padding: 10px 12px; border-left: 4px solid #c58a35;
+  background: #fff8e9; color: #76521d; border-radius: 6px; font-size: 13px;
+}
+.table-scroll { width: 100%; max-width: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; margin: 12px 0; }
+.table-scroll table { display: table; width: max-content; min-width: 100%; max-width: none; border-collapse: collapse; }
+.reply table { display: table; width: max-content; min-width: 100%; max-width: none; overflow: visible; border-collapse: collapse; }
+.reply th, .reply td { min-width: 150px; max-width: 340px; overflow-wrap: anywhere; vertical-align: top; }
+@media(max-width:760px) {
+  .chathead { align-items: flex-start; }
+  .chathead .clear-history { margin-left: 0; }
+  .answer-actions button { min-height: 42px; }
+  .reply th, .reply td { min-width: 145px; }
+}
