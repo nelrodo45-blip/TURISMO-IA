@@ -60,51 +60,223 @@ function updateSubjects() {
   summary.textContent = "Elegí un espacio curricular para consultar sus contenidos y aprendizajes.";
 }
 
-function appendInline(parent, text) {
-  text.split(/(\*\*[^*]+\*\*)/g).forEach(piece => {
-    if (piece.startsWith("**") && piece.endsWith("**")) {
+// Convierte texto Markdown en nodos HTML seguros.
+// No utiliza innerHTML: el contenido de Gemini se agrega mediante APIs del DOM.
+function appendInline(parent, source) {
+  const text = String(source || "");
+  const tokenPattern = /(`[^`]+`|\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|_[^_]+_|\[[^\]]+\]\((https?:\/\/[^\s)]+)\))/g;
+  let lastIndex = 0;
+  let match;
+
+  while ((match = tokenPattern.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parent.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+    }
+
+    const token = match[0];
+
+    if (token.startsWith("`")) {
+      const code = document.createElement("code");
+      code.textContent = token.slice(1, -1);
+      parent.appendChild(code);
+    } else if (token.startsWith("**") || token.startsWith("__")) {
       const strong = document.createElement("strong");
-      strong.textContent = piece.slice(2, -2);
+      strong.textContent = token.slice(2, -2);
       parent.appendChild(strong);
-    } else parent.appendChild(document.createTextNode(piece));
-  });
+    } else if (token.startsWith("*") || token.startsWith("_")) {
+      const emphasis = document.createElement("em");
+      emphasis.textContent = token.slice(1, -1);
+      parent.appendChild(emphasis);
+    } else {
+      const linkMatch = token.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+      if (linkMatch) {
+        const link = document.createElement("a");
+        link.textContent = linkMatch[1];
+        link.href = linkMatch[2];
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        parent.appendChild(link);
+      } else {
+        parent.appendChild(document.createTextNode(token));
+      }
+    }
+
+    lastIndex = tokenPattern.lastIndex;
+  }
+
+  if (lastIndex < text.length) {
+    parent.appendChild(document.createTextNode(text.slice(lastIndex)));
+  }
 }
 
 function renderAnswer(container, text) {
+  container.classList.add("markdown-content");
+
+  const lines = String(text || "").replace(/\r/g, "").split("\n");
   let paragraph = null;
   let list = null;
+  let codeBlock = null;
+  let table = null;
+
   const closeParagraph = () => { paragraph = null; };
   const closeList = () => { list = null; };
-  String(text || "").replace(/\r/g, "").split("\n").forEach(rawLine => {
-    const line = rawLine.trim();
-    if (!line || line === "---") { closeParagraph(); closeList(); return; }
-    const heading = line.match(/^(#{1,3})\s+(.+)$/);
-    if (heading) {
-      closeParagraph(); closeList();
-      const h = document.createElement(heading[1].length === 1 ? "h3" : "h4");
-      appendInline(h, heading[2]); container.appendChild(h); return;
+  const closeTable = () => { table = null; };
+
+  const addParagraphLine = line => {
+    if (!paragraph) {
+      paragraph = document.createElement("p");
+      container.appendChild(paragraph);
+    } else {
+      paragraph.appendChild(document.createTextNode(" "));
     }
-    const bullet = line.match(/^[-*•]\s+(.+)$/);
+    appendInline(paragraph, line);
+  };
+
+  const isTableRow = line => line.includes("|") && /^\s*\|?.+\|.+\|?\s*$/.test(line);
+  const isTableSeparator = line =>
+    isTableRow(line) && /^\s*\|?[\s:|-]+\|[\s:|-]*\|?\s*$/.test(line) &&
+    line.replace(/\|/g, "").replace(/:/g, "").replace(/-/g, "").trim() === "";
+
+  const splitTableRow = line => {
+    let value = line.trim();
+    if (value.startsWith("|")) value = value.slice(1);
+    if (value.endsWith("|")) value = value.slice(0, -1);
+    return value.split("|").map(cell => cell.trim());
+  };
+
+  const appendTableRow = (row, isHeader = false) => {
+    const tr = document.createElement("tr");
+    row.forEach(cellText => {
+      const cell = document.createElement(isHeader ? "th" : "td");
+      appendInline(cell, cellText);
+      tr.appendChild(cell);
+    });
+    (isHeader ? table.querySelector("thead") : table.querySelector("tbody")).appendChild(tr);
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const rawLine = lines[i];
+    const line = rawLine.trim();
+
+    // Bloques de código delimitados por tres comillas invertidas.
+    if (line.startsWith("```")) {
+      closeParagraph();
+      closeList();
+      closeTable();
+
+      if (!codeBlock) {
+        codeBlock = document.createElement("pre");
+        const code = document.createElement("code");
+        const language = line.slice(3).trim();
+        if (language) code.dataset.language = language;
+        codeBlock.appendChild(code);
+        container.appendChild(codeBlock);
+      } else {
+        codeBlock = null;
+      }
+      continue;
+    }
+
+    if (codeBlock) {
+      codeBlock.querySelector("code").appendChild(
+        document.createTextNode(rawLine + (i < lines.length - 1 ? "\n" : ""))
+      );
+      continue;
+    }
+
+    if (!line) {
+      closeParagraph();
+      closeList();
+      closeTable();
+      continue;
+    }
+
+    if (/^([-*_])\1{2,}$/.test(line.replace(/\s/g, ""))) {
+      closeParagraph();
+      closeList();
+      closeTable();
+      container.appendChild(document.createElement("hr"));
+      continue;
+    }
+
+    // Títulos Markdown: #, ##, ###, ####, etc.
+    const heading = line.match(/^(#{1,6})\s+(.+)$/);
+    if (heading) {
+      closeParagraph();
+      closeList();
+      closeTable();
+      const level = Math.min(6, Math.max(3, heading[1].length + 2));
+      const title = document.createElement(`h${level}`);
+      appendInline(title, heading[2].replace(/\s+#+$/, ""));
+      container.appendChild(title);
+      continue;
+    }
+
+    // Citas o destacados.
+    const quote = line.match(/^>\s?(.*)$/);
+    if (quote) {
+      closeParagraph();
+      closeList();
+      closeTable();
+      const blockquote = document.createElement("blockquote");
+      appendInline(blockquote, quote[1]);
+      container.appendChild(blockquote);
+      continue;
+    }
+
+    // Tablas Markdown: fila de encabezado seguida por separador.
+    if (isTableRow(line) && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
+      closeParagraph();
+      closeList();
+      closeTable();
+
+      table = document.createElement("table");
+      const thead = document.createElement("thead");
+      const tbody = document.createElement("tbody");
+      table.append(thead, tbody);
+      container.appendChild(table);
+
+      appendTableRow(splitTableRow(line), true);
+      i++; // Saltear la línea separadora.
+      continue;
+    }
+
+    if (table && isTableRow(line)) {
+      appendTableRow(splitTableRow(line), false);
+      continue;
+    } else {
+      closeTable();
+    }
+
+    // Listas con viñetas y listas numeradas.
+    const bullet = line.match(/^[-*+•]\s+(.+)$/);
     const numbered = line.match(/^\d+[.)]\s+(.+)$/);
+
     if (bullet || numbered) {
       closeParagraph();
       const tag = numbered ? "OL" : "UL";
-      if (!list || list.tagName !== tag) {
-        list = document.createElement(numbered ? "ol" : "ul"); container.appendChild(list);
-      }
-      const li = document.createElement("li");
-      appendInline(li, (bullet || numbered)[1]); list.appendChild(li); return;
-    }
-    closeList();
-    if (!paragraph) { paragraph = document.createElement("p"); container.appendChild(paragraph); }
-    else paragraph.appendChild(document.createTextNode(" "));
-    appendInline(paragraph, line);
-  });
-}
 
+      if (!list || list.tagName !== tag) {
+        closeList();
+        list = document.createElement(numbered ? "ol" : "ul");
+        container.appendChild(list);
+      }
+
+      const item = document.createElement("li");
+      appendInline(item, (bullet || numbered)[1]);
+      list.appendChild(item);
+      continue;
+    }
+
+    closeList();
+    addParagraphLine(line);
+  }
+
+  // Si el modelo dejó abierto un bloque de código, se conserva su contenido.
+}
 function addMessage(role, text) {
   const message = document.createElement("div");
-  message.className = role === "user" ? "user" : "reply";
+  message.className = role === "user" ? "user" : "reply markdown-content";
   if (role === "user") message.textContent = text;
   else renderAnswer(message, text);
   messages.appendChild(message);
