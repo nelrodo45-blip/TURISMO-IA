@@ -97,43 +97,39 @@ textarea:disabled{opacity:.7}
 
 
 /* =========================================================
-   TURISMO IA – Tablas generadas por Gemini
-   Mejora de lectura en escritorio, tablets y celulares
+   TURISMO IA – Tablas Markdown responsivas
+   El desplazamiento horizontal se aplica al contenedor,
+   no al elemento table, para preservar el cálculo de columnas.
    ========================================================= */
-
-/* Evita que las respuestas largas ensanchen todo el chat */
 .reply {
   max-width: 100%;
   overflow-wrap: anywhere;
 }
 
-/* Las tablas conservan un ancho legible y permiten
-   desplazamiento horizontal dentro de la respuesta */
-.reply table {
+.table-scroll {
   display: block;
   width: 100%;
   max-width: 100%;
-  min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
-  border-collapse: collapse;
-  border-spacing: 0;
   margin: 16px 0;
-  font-size: 14px;
-  line-height: 1.5;
   -webkit-overflow-scrolling: touch;
 }
 
-/* Ancho mínimo para que las columnas no queden comprimidas */
-.reply table thead,
-.reply table tbody {
-  width: 100%;
+.table-scroll table {
+  display: table;
+  width: max-content;
+  min-width: 100%;
+  max-width: none;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
-/* Cada celda mantiene espacio suficiente para leer */
-.reply table th,
-.reply table td {
-  min-width: 135px;
+.table-scroll th,
+.table-scroll td {
+  min-width: 155px;
   padding: 11px 12px;
   border: 1px solid #d8e5e1;
   text-align: left;
@@ -142,44 +138,21 @@ textarea:disabled{opacity:.7}
   overflow-wrap: break-word;
 }
 
-/* Encabezados */
-.reply table th {
+.table-scroll th {
   background: #173b50;
-  color: #ffffff;
+  color: #fff;
   font-weight: 700;
 }
 
-/* Filas alternadas */
-.reply table tbody tr:nth-child(even) {
-  background: #f0f6f4;
-}
+.table-scroll tbody tr:nth-child(even) { background: #f0f6f4; }
+.table-scroll tbody tr:nth-child(odd) { background: #fff; }
+.table-scroll ul,
+.table-scroll ol { padding-left: 18px; margin: 5px 0; }
+.table-scroll li { margin: 3px 0; }
 
-.reply table tbody tr:nth-child(odd) {
-  background: #ffffff;
-}
-
-/* Separación y legibilidad de listas dentro de celdas */
-.reply table ul,
-.reply table ol {
-  padding-left: 18px;
-  margin: 5px 0;
-}
-
-.reply table li {
-  margin: 3px 0;
-}
-
-/* En pantallas pequeñas, se conserva el desplazamiento
-   horizontal en vez de comprimir excesivamente las columnas */
 @media (max-width: 760px) {
-  .reply table {
-    font-size: 13px;
-    margin: 12px 0;
-  }
-
-  .reply table th,
-  .reply table td {
-    min-width: 145px;
-    padding: 10px;
-  }
+  .table-scroll { margin: 12px 0; }
+  .table-scroll table { font-size: 13px; }
+  .table-scroll th,
+  .table-scroll td { min-width: 160px; padding: 10px; }
 }
