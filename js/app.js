@@ -291,21 +291,54 @@ function renderAnswer(container, text) {
   // Si el modelo dejó abierto un bloque de código, se conserva su contenido.
 }
 
-function buildExportDocument(contentNode, title) {
+function buildExportDocument(contentNode, title, metadata = {}) {
   const clone = contentNode.cloneNode(true);
-  clone.querySelectorAll(".answer-actions").forEach(node => node.remove());
+  clone.querySelectorAll(".answer-actions, .export-actions").forEach(node => node.remove());
+  clone.querySelectorAll(".table-scroll").forEach(wrapper => {
+    wrapper.style.overflow = "visible";
+    wrapper.style.width = "100%";
+  });
   const styles = `
-    body{font-family:Arial,sans-serif;color:#203447;line-height:1.55;margin:32px}
-    h1,h2,h3,h4{color:#173b50}
-    table{width:100%;border-collapse:collapse;margin:14px 0;font-size:10pt}
-    th{background:#173b50;color:#fff}
-    th,td{border:1px solid #cbd8d3;padding:7px;text-align:left;vertical-align:top}
-    tr:nth-child(even){background:#f0f6f4}
-    blockquote{border-left:4px solid #398b82;padding:8px 14px;background:#eef7f3}
-    code,pre{background:#f2f5f4;padding:3px}
-    a{color:#176b65}
+    @page { size: A4; margin: 18mm 16mm 18mm; }
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; color: #203447; line-height: 1.5; margin: 0; font-size: 10.5pt; }
+    .institution { border-bottom: 3px solid #398b82; padding: 0 0 10px; margin-bottom: 18px; }
+    .institution .brand { color: #173b50; font-size: 17pt; font-weight: 800; letter-spacing: 1px; }
+    .institution .school { color: #1d716c; font-size: 10pt; font-weight: 700; margin-top: 4px; }
+    .institution .credit { color: #687b84; font-size: 8.5pt; margin-top: 4px; }
+    h1 { color: #173b50; font-size: 19pt; margin: 0 0 8px; }
+    h2,h3,h4,h5,h6 { color: #1d716c; margin: 16px 0 7px; page-break-after: avoid; }
+    p { margin: 6px 0 10px; orphans: 3; widows: 3; }
+    ul,ol { padding-left: 22px; }
+    li { margin: 3px 0; }
+    .metadata { background: #f1f7f4; border: 1px solid #d7e6df; border-radius: 6px; padding: 10px 12px; margin: 12px 0 18px; font-size: 9pt; }
+    .metadata div { margin: 2px 0; }
+    .table-scroll { width: 100%; overflow: visible; margin: 12px 0; }
+    table { width: 100%; border-collapse: collapse; margin: 0; font-size: 8.5pt; page-break-inside: auto; }
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; }
+    th { background: #173b50; color: #fff; font-weight: bold; }
+    th,td { border: 1px solid #b9c9c4; padding: 6px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    tr:nth-child(even) td { background: #f3f7f5; }
+    blockquote { border-left: 4px solid #398b82; padding: 7px 12px; background: #eef7f3; margin: 12px 0; }
+    code,pre { background: #f2f5f4; white-space: pre-wrap; overflow-wrap: anywhere; }
+    a { color: #176b65; text-decoration: underline; }
+    .footer { border-top: 1px solid #cbd8d3; margin-top: 24px; padding-top: 8px; color: #60727d; font-size: 8pt; }
+    @media print { a { color: #176b65; } }
   `;
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>${styles}</style></head><body><h1>${escapeHtml(title)}</h1>${clone.innerHTML}</body></html>`;
+  const meta = [
+    `<div><b>Año:</b> ${escapeHtml(metadata.year || `${selectedYear}.º`)}</div>`,
+    `<div><b>Espacio curricular:</b> ${escapeHtml(metadata.subject || subject.value || "No especificado")}</div>`,
+    `<div><b>Perfil:</b> ${escapeHtml(metadata.profile || profile.value || "No especificado")}</div>`,
+    `<div><b>Tipo de acompañamiento:</b> ${escapeHtml(metadata.mode || mode.value || "No especificado")}</div>`,
+    `<div><b>Fecha:</b> ${escapeHtml(new Date().toLocaleString("es-AR"))}</div>`
+  ].join("");
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><style>${styles}</style></head><body>
+    <header class="institution"><div class="brand">TURISMO IA</div><div class="school">ESCUELA N.º 4-100 · VILLA 25 DE MAYO · SAN RAFAEL, MENDOZA</div><div class="credit">Asistente educativo · Diseño y Programación: Profesor en Ciencias de la Computación · Nelson Garro</div></header>
+    <h1>${escapeHtml(title)}</h1><section class="metadata">${meta}</section>
+    <main>${clone.innerHTML}</main>
+    <div class="footer">Documento generado con TURISMO IA · Escuela N.º 4-100 «Villa 25 de Mayo»</div>
+  </body></html>`;
 }
 
 function escapeHtml(value) {
@@ -314,58 +347,118 @@ function escapeHtml(value) {
   }[char]));
 }
 
-function addExportActions(container, answerText) {
+function addExportActions(container, answerText, responseData = {}) {
   const actions = document.createElement("div");
   actions.className = "answer-actions";
+  const label = document.createElement("span");
+  label.className = "export-label";
+  label.textContent = "Guardar esta respuesta:";
+
+  const title = /planificaci[oó]n|secuencia did[aá]ctica|cronograma/i.test(answerText)
+    ? "Planificación didáctica TURISMO-IA"
+    : "Respuesta TURISMO-IA";
+  const metadata = {
+    year: `${selectedYear}.º año`, subject: subject.value,
+    profile: profile.value === "docente" ? "Docente" : "Estudiante",
+    mode: mode.value
+  };
 
   const wordButton = document.createElement("button");
   wordButton.type = "button";
   wordButton.textContent = "Descargar Word";
   wordButton.addEventListener("click", () => {
-    const title = "Respuesta TURISMO-IA";
-    const documentHtml = buildExportDocument(container, title);
+    const documentHtml = buildExportDocument(container, title, metadata);
     const blob = new Blob(["\ufeff", documentHtml], { type: "application/msword;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "respuesta-turismo-ia.doc";
+    link.download = `${safeFileName(`${title}-${subject.value}-${selectedYear}ano`)}.doc`;
     document.body.appendChild(link);
     link.click();
     link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
   });
 
   const pdfButton = document.createElement("button");
   pdfButton.type = "button";
-  pdfButton.textContent = "Guardar como PDF";
+  pdfButton.textContent = "Imprimir / Guardar PDF";
   pdfButton.addEventListener("click", () => {
-    const title = "Respuesta TURISMO-IA";
     const printWindow = window.open("", "_blank");
     if (!printWindow) {
-      alert("El navegador bloqueó la ventana de impresión. Permití las ventanas emergentes para descargar el PDF.");
+      alert("El navegador bloqueó la ventana de impresión. Permití las ventanas emergentes para guardar el PDF.");
       return;
     }
     printWindow.document.open();
-    printWindow.document.write(buildExportDocument(container, title));
+    printWindow.document.write(buildExportDocument(container, title, metadata));
     printWindow.document.close();
-    printWindow.onload = () => {
+    printWindow.document.title = title;
+    setTimeout(() => {
       printWindow.focus();
       printWindow.print();
-    };
+    }, 500);
   });
 
-  actions.append(wordButton, pdfButton);
+  actions.append(label, wordButton, pdfButton);
   container.appendChild(actions);
 }
 
-function addMessage(role, text) {
+function safeFileName(value) {
+  return String(value || "turismo-ia")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+const HISTORY_KEY = "turismo-ia-session-v2";
+const HISTORY_LIMIT = 40;
+
+function addMessage(role, text, options = {}) {
   const message = document.createElement("div");
   message.className = role === "user" ? "user" : "reply markdown-content";
+  message.dataset.role = role;
+  message.dataset.rawText = String(text || "");
   if (role === "user") message.textContent = text;
   else renderAnswer(message, text);
   messages.appendChild(message);
-  messages.scrollTop = messages.scrollHeight;
+  if (!options.silent) messages.scrollTop = messages.scrollHeight;
   return message;
+}
+
+function persistConversation() {
+  try {
+    const items = [...messages.children]
+      .filter(node => node.dataset.role === "user" || node.dataset.role === "assistant")
+      .slice(-HISTORY_LIMIT)
+      .map(node => ({ role: node.dataset.role, text: node.dataset.rawText || node.textContent || "" }));
+    sessionStorage.setItem(HISTORY_KEY, JSON.stringify(items));
+  } catch (error) {
+    console.warn("No se pudo guardar el historial de esta sesión:", error);
+  }
+}
+
+function restoreConversation() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(HISTORY_KEY) || "[]");
+    if (!Array.isArray(saved) || !saved.length) return;
+    messages.replaceChildren();
+    saved.slice(-HISTORY_LIMIT).forEach(item => {
+      if (item && ["user", "assistant"].includes(item.role) && typeof item.text === "string") {
+        addMessage(item.role, item.text, { silent: true });
+      }
+    });
+    messages.scrollTop = messages.scrollHeight;
+  } catch (error) {
+    console.warn("No se pudo recuperar el historial:", error);
+    sessionStorage.removeItem(HISTORY_KEY);
+  }
+}
+
+function clearConversation() {
+  messages.replaceChildren();
+  const welcome = document.createElement("div");
+  welcome.className = "reply";
+  welcome.innerHTML = "<b>¡Hola! Bienvenido/a a TURISMO IA.</b><p>Elegí tu año y espacio curricular. Después escribí qué necesitás aprender, investigar o preparar.</p>";
+  messages.appendChild(welcome);
+  sessionStorage.removeItem(HISTORY_KEY);
 }
 
 function setBusy(busy) {
@@ -385,6 +478,7 @@ async function sendQuestion(question) {
   };
   setBusy(true);
   const pending = addMessage("assistant", "Estoy preparando una respuesta. Un momento, por favor…");
+  persistConversation();
   try {
     let data = null;
     let lastError = null;
@@ -418,7 +512,9 @@ async function sendQuestion(question) {
         if (isClientError || attempt === 3) break;
 
         pending.replaceChildren();
-        renderAnswer(pending, `El servicio está tardando en responder. Reintentando (${attempt}/2)…`);
+        pending.dataset.rawText = `El servicio está tardando en responder. Reintentando (${attempt}/2)…`;
+        renderAnswer(pending, pending.dataset.rawText);
+        persistConversation();
         await new Promise(resolve => setTimeout(resolve, attempt * 1800));
       } finally {
         clearTimeout(timeoutId);
@@ -428,13 +524,23 @@ async function sendQuestion(question) {
     if (!data) throw lastError || new Error("No se pudo completar la consulta.");
 
     pending.replaceChildren();
+    pending.dataset.rawText = data.answer;
     renderAnswer(pending, data.answer);
-    addExportActions(pending, data.answer);
+    if (data.complete === false) {
+      const warning = document.createElement("p");
+      warning.className = "completion-warning";
+      warning.textContent = "Atención: Gemini indicó que esta respuesta podría estar incompleta. Revisala antes de utilizarla o exportarla.";
+      pending.appendChild(warning);
+    }
+    addExportActions(pending, data.answer, data);
+    persistConversation();
   } catch (error) {
     pending.replaceChildren();
+    pending.dataset.rawText = `No se pudo obtener la respuesta. ${error.name === "AbortError" ? "La consulta superó el tiempo de espera." : error.message}`;
     const title = document.createElement("strong"); title.textContent = "No se pudo obtener la respuesta.";
     const detail = document.createElement("p"); detail.textContent = `${error.name === "AbortError" ? "La consulta superó el tiempo de espera." : error.message} Revisá la conexión y volvé a intentarlo.`;
     pending.append(title, detail);
+    persistConversation();
     console.error("Error consultando TURISMO IA:", error);
   } finally {
     setBusy(false); questionInput.focus(); messages.scrollTop = messages.scrollHeight;
@@ -470,11 +576,17 @@ form.addEventListener("submit", async event => {
     return;
   }
   addMessage("user", question);
+  persistConversation();
   questionInput.value = "";
   await sendQuestion(question);
 });
 
-try { loadCurriculum(); }
+const clearHistoryButton = document.getElementById("clear-history");
+if (clearHistoryButton) clearHistoryButton.addEventListener("click", clearConversation);
+
+try { loadCurriculum();
+  restoreConversation();
+}
 catch (error) {
   subject.disabled = true;
   summary.textContent = "No se pudo cargar la biblioteca curricular integrada. Revisá los archivos del proyecto.";
