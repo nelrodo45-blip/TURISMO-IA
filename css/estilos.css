@@ -249,3 +249,35 @@ textarea:disabled{opacity:.7}
     font-size: 13px;
   }
 }
+
+
+/* Acciones de exportación de las respuestas */
+.answer-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  margin-top:18px;
+  padding-top:13px;
+  border-top:1px solid #dce8e3;
+}
+.answer-actions button{
+  border:1px solid #cbded6;
+  border-radius:9px;
+  background:#f4faf7;
+  color:#174b58;
+  padding:10px 13px;
+  font:600 13px 'DM Sans',sans-serif;
+  cursor:pointer;
+  transition:background .2s ease, transform .2s ease;
+}
+.answer-actions button:hover{
+  background:#e3f2eb;
+  transform:translateY(-1px);
+}
+@media(max-width:480px){
+  .answer-actions{flex-direction:column}
+  .answer-actions button{width:100%;min-height:44px}
+}
+@media print{
+  .answer-actions{display:none!important}
+}

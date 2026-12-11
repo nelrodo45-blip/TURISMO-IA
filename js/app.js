@@ -290,6 +290,74 @@ function renderAnswer(container, text) {
 
   // Si el modelo dejó abierto un bloque de código, se conserva su contenido.
 }
+
+function buildExportDocument(contentNode, title) {
+  const clone = contentNode.cloneNode(true);
+  clone.querySelectorAll(".answer-actions").forEach(node => node.remove());
+  const styles = `
+    body{font-family:Arial,sans-serif;color:#203447;line-height:1.55;margin:32px}
+    h1,h2,h3,h4{color:#173b50}
+    table{width:100%;border-collapse:collapse;margin:14px 0;font-size:10pt}
+    th{background:#173b50;color:#fff}
+    th,td{border:1px solid #cbd8d3;padding:7px;text-align:left;vertical-align:top}
+    tr:nth-child(even){background:#f0f6f4}
+    blockquote{border-left:4px solid #398b82;padding:8px 14px;background:#eef7f3}
+    code,pre{background:#f2f5f4;padding:3px}
+    a{color:#176b65}
+  `;
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>${styles}</style></head><body><h1>${escapeHtml(title)}</h1>${clone.innerHTML}</body></html>`;
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[char]));
+}
+
+function addExportActions(container, answerText) {
+  const actions = document.createElement("div");
+  actions.className = "answer-actions";
+
+  const wordButton = document.createElement("button");
+  wordButton.type = "button";
+  wordButton.textContent = "Descargar Word";
+  wordButton.addEventListener("click", () => {
+    const title = "Respuesta TURISMO-IA";
+    const documentHtml = buildExportDocument(container, title);
+    const blob = new Blob(["\ufeff", documentHtml], { type: "application/msword;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "respuesta-turismo-ia.doc";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  });
+
+  const pdfButton = document.createElement("button");
+  pdfButton.type = "button";
+  pdfButton.textContent = "Guardar como PDF";
+  pdfButton.addEventListener("click", () => {
+    const title = "Respuesta TURISMO-IA";
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      alert("El navegador bloqueó la ventana de impresión. Permití las ventanas emergentes para descargar el PDF.");
+      return;
+    }
+    printWindow.document.open();
+    printWindow.document.write(buildExportDocument(container, title));
+    printWindow.document.close();
+    printWindow.onload = () => {
+      printWindow.focus();
+      printWindow.print();
+    };
+  });
+
+  actions.append(wordButton, pdfButton);
+  container.appendChild(actions);
+}
+
 function addMessage(role, text) {
   const message = document.createElement("div");
   message.className = role === "user" ? "user" : "reply markdown-content";
@@ -318,21 +386,54 @@ async function sendQuestion(question) {
   setBusy(true);
   const pending = addMessage("assistant", "Estoy preparando una respuesta. Un momento, por favor…");
   try {
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload)
-    });
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok || !data.ok || !data.answer) {
-      throw new Error(data.detalle || data.error || `El servidor respondió con HTTP ${response.status}.`);
+    let data = null;
+    let lastError = null;
+
+    // Hasta 3 intentos ante fallas transitorias de red o del servidor.
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 45000);
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok || !result.ok || !result.answer) {
+          const error = new Error(result.detalle || result.error || `El servidor respondió con HTTP ${response.status}.`);
+          error.status = response.status;
+          throw error;
+        }
+
+        data = result;
+        lastError = null;
+        break;
+      } catch (error) {
+        lastError = error;
+        const isClientError = error.status >= 400 && error.status < 500;
+        if (isClientError || attempt === 3) break;
+
+        pending.replaceChildren();
+        renderAnswer(pending, `El servicio está tardando en responder. Reintentando (${attempt}/2)…`);
+        await new Promise(resolve => setTimeout(resolve, attempt * 1800));
+      } finally {
+        clearTimeout(timeoutId);
+      }
     }
+
+    if (!data) throw lastError || new Error("No se pudo completar la consulta.");
+
     pending.replaceChildren();
     renderAnswer(pending, data.answer);
+    addExportActions(pending, data.answer);
   } catch (error) {
     pending.replaceChildren();
     const title = document.createElement("strong"); title.textContent = "No se pudo obtener la respuesta.";
-    const detail = document.createElement("p"); detail.textContent = `${error.message} Revisá la conexión y volvé a intentarlo.`;
+    const detail = document.createElement("p"); detail.textContent = `${error.name === "AbortError" ? "La consulta superó el tiempo de espera." : error.message} Revisá la conexión y volvé a intentarlo.`;
     pending.append(title, detail);
     console.error("Error consultando TURISMO IA:", error);
   } finally {
