@@ -64,7 +64,7 @@ function updateSubjects() {
 // No utiliza innerHTML: el contenido de Gemini se agrega mediante APIs del DOM.
 function appendInline(parent, source) {
   const text = String(source || "");
-  const tokenPattern = /(`[^`]+`|\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|_[^_]+_|\[[^\]]+\]\((https?:\/\/[^\s)]+)\))/g;
+  const tokenPattern = /(<br\s*\/?\s*>|`[^`]+`|\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*|_[^_]+_|\[[^\]]+\]\((https?:\/\/[^\s)]+)\))/gi;
   let lastIndex = 0;
   let match;
 
@@ -75,7 +75,9 @@ function appendInline(parent, source) {
 
     const token = match[0];
 
-    if (token.startsWith("`")) {
+    if (/^<br\s*\/?\s*>$/i.test(token)) {
+      parent.appendChild(document.createElement("br"));
+    } else if (token.startsWith("`")) {
       const code = document.createElement("code");
       code.textContent = token.slice(1, -1);
       parent.appendChild(code);
@@ -234,7 +236,10 @@ function renderAnswer(container, text) {
       const thead = document.createElement("thead");
       const tbody = document.createElement("tbody");
       table.append(thead, tbody);
-      container.appendChild(table);
+      const tableWrapper = document.createElement("div");
+      tableWrapper.className = "table-scroll";
+      tableWrapper.appendChild(table);
+      container.appendChild(tableWrapper);
 
       appendTableRow(splitTableRow(line), true);
       i++; // Saltear la línea separadora.
