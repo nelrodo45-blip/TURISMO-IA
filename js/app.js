@@ -293,37 +293,41 @@ function renderAnswer(container, text) {
 
 function buildExportDocument(contentNode, title, metadata = {}) {
   const clone = contentNode.cloneNode(true);
-  clone.querySelectorAll(".answer-actions, .export-actions").forEach(node => node.remove());
+  clone.querySelectorAll(".answer-actions, .export-actions, .completion-warning").forEach(node => node.remove());
   clone.querySelectorAll(".table-scroll").forEach(wrapper => {
     wrapper.style.overflow = "visible";
     wrapper.style.width = "100%";
   });
   const styles = `
-    @page { size: A4; margin: 18mm 16mm 18mm; }
+    @page { size: A4; margin: 19mm 17mm 19mm; }
     * { box-sizing: border-box; }
-    body { font-family: Arial, sans-serif; color: #203447; line-height: 1.5; margin: 0; font-size: 10.5pt; }
-    .institution { border-bottom: 3px solid #398b82; padding: 0 0 10px; margin-bottom: 18px; }
-    .institution .brand { color: #173b50; font-size: 17pt; font-weight: 800; letter-spacing: 1px; }
-    .institution .school { color: #1d716c; font-size: 10pt; font-weight: 700; margin-top: 4px; }
-    .institution .credit { color: #687b84; font-size: 8.5pt; margin-top: 4px; }
-    h1 { color: #173b50; font-size: 19pt; margin: 0 0 8px; }
-    h2,h3,h4,h5,h6 { color: #1d716c; margin: 16px 0 7px; page-break-after: avoid; }
+    html, body { margin: 0; padding: 0; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #263746; line-height: 1.52; font-size: 10.5pt; }
+    .institution { border-bottom: 3px solid #398b82; padding: 0 0 11px; margin: 0 0 20px; }
+    .institution .brand { color: #173b50; font-size: 19pt; font-weight: 800; letter-spacing: 1.1px; }
+    .institution .school { color: #1d716c; font-size: 9pt; font-weight: 700; margin-top: 4px; letter-spacing: .3px; }
+    .institution .credit { color: #687b84; font-size: 8pt; margin-top: 4px; }
+    h1 { color: #173b50; font-size: 20pt; line-height: 1.2; margin: 0 0 12px; }
+    h2,h3,h4,h5,h6 { color: #176b65; line-height: 1.25; margin: 17px 0 7px; page-break-after: avoid; break-after: avoid; }
+    h3 { font-size: 14pt; } h4 { font-size: 12pt; }
     p { margin: 6px 0 10px; orphans: 3; widows: 3; }
-    ul,ol { padding-left: 22px; }
-    li { margin: 3px 0; }
-    .metadata { background: #f1f7f4; border: 1px solid #d7e6df; border-radius: 6px; padding: 10px 12px; margin: 12px 0 18px; font-size: 9pt; }
-    .metadata div { margin: 2px 0; }
-    .table-scroll { width: 100%; overflow: visible; margin: 12px 0; }
-    table { width: 100%; border-collapse: collapse; margin: 0; font-size: 8.5pt; page-break-inside: auto; }
+    ul,ol { padding-left: 23px; margin: 7px 0 12px; }
+    li { margin: 4px 0; padding-left: 2px; }
+    .metadata { background: #f1f7f4; border: 1px solid #d7e6df; border-left: 4px solid #398b82; padding: 11px 13px; margin: 13px 0 21px; font-size: 9pt; page-break-inside: avoid; }
+    .metadata div { margin: 3px 0; }
+    .table-scroll { width: 100%; overflow: visible; margin: 13px 0 16px; }
+    table { width: 100%; border-collapse: collapse; margin: 0; font-size: 8.7pt; page-break-inside: auto; break-inside: auto; }
     thead { display: table-header-group; }
-    tr { page-break-inside: avoid; }
-    th { background: #173b50; color: #fff; font-weight: bold; }
-    th,td { border: 1px solid #b9c9c4; padding: 6px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
-    tr:nth-child(even) td { background: #f3f7f5; }
-    blockquote { border-left: 4px solid #398b82; padding: 7px 12px; background: #eef7f3; margin: 12px 0; }
-    code,pre { background: #f2f5f4; white-space: pre-wrap; overflow-wrap: anywhere; }
+    tfoot { display: table-footer-group; }
+    tr { page-break-inside: avoid; break-inside: avoid; }
+    th { background: #173b50 !important; color: #fff !important; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    th,td { border: 1px solid #b9c9c4; padding: 7px 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+    tr:nth-child(even) td { background: #f3f7f5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    blockquote { border-left: 4px solid #398b82; padding: 8px 13px; background: #eef7f3; margin: 12px 0; page-break-inside: avoid; }
+    code,pre { background: #f2f5f4; white-space: pre-wrap; overflow-wrap: anywhere; font-family: Consolas, monospace; }
+    pre { padding: 10px; border: 1px solid #dce6e2; }
     a { color: #176b65; text-decoration: underline; }
-    .footer { border-top: 1px solid #cbd8d3; margin-top: 24px; padding-top: 8px; color: #60727d; font-size: 8pt; }
+    .footer { border-top: 1px solid #cbd8d3; margin-top: 26px; padding-top: 8px; color: #60727d; font-size: 8pt; }
     @media print { a { color: #176b65; } }
   `;
   const meta = [
@@ -331,7 +335,7 @@ function buildExportDocument(contentNode, title, metadata = {}) {
     `<div><b>Espacio curricular:</b> ${escapeHtml(metadata.subject || subject.value || "No especificado")}</div>`,
     `<div><b>Perfil:</b> ${escapeHtml(metadata.profile || profile.value || "No especificado")}</div>`,
     `<div><b>Tipo de acompañamiento:</b> ${escapeHtml(metadata.mode || mode.value || "No especificado")}</div>`,
-    `<div><b>Fecha:</b> ${escapeHtml(new Date().toLocaleString("es-AR"))}</div>`
+    `<div><b>Fecha de elaboración:</b> ${escapeHtml(new Date().toLocaleDateString("es-AR", { day: "2-digit", month: "long", year: "numeric" }))}</div>`
   ].join("");
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><style>${styles}</style></head><body>
     <header class="institution"><div class="brand">TURISMO IA</div><div class="school">ESCUELA N.º 4-100 · VILLA 25 DE MAYO · SAN RAFAEL, MENDOZA</div><div class="credit">Asistente educativo · Diseño y Programación: Profesor en Ciencias de la Computación · Nelson Garro</div></header>
@@ -347,12 +351,146 @@ function escapeHtml(value) {
   }[char]));
 }
 
+function xmlEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;"
+  }[char]));
+}
+
+function wordRun(text, options = {}) {
+  const props = [];
+  if (options.bold) props.push("<w:b/>");
+  if (options.italic) props.push("<w:i/>");
+  if (options.color) props.push(`<w:color w:val="${options.color}"/>`);
+  if (options.size) props.push(`<w:sz w:val="${options.size}"/>`);
+  const preserve = /^\s|\s$|\s{2,}/.test(text) ? ' xml:space="preserve"' : "";
+  return `<w:r>${props.length ? `<w:rPr>${props.join("")}</w:rPr>` : ""}<w:t${preserve}>${xmlEscape(text)}</w:t></w:r>`;
+}
+
+function wordParagraph(text, options = {}) {
+  const pPr = [];
+  if (options.style) pPr.push(`<w:pStyle w:val="${options.style}"/>`);
+  if (options.align) pPr.push(`<w:jc w:val="${options.align}"/>`);
+  if (options.keep) pPr.push("<w:keepNext/>");
+  if (options.indent) pPr.push(`<w:ind w:left="${options.indent}"/>`);
+  if (options.numbering) pPr.push(`<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${options.numbering}"/></w:numPr>`);
+  return `<w:p>${pPr.length ? `<w:pPr>${pPr.join("")}</w:pPr>` : ""}${text || "<w:r><w:t></w:t></w:r>"}</w:p>`;
+}
+
+function wordInline(node, inherited = {}) {
+  if (node.nodeType === Node.TEXT_NODE) return wordRun(node.nodeValue || "", inherited);
+  if (node.nodeType !== Node.ELEMENT_NODE) return "";
+  const tag = node.tagName.toLowerCase();
+  const opts = { ...inherited };
+  if (tag === "strong" || tag === "b") opts.bold = true;
+  if (tag === "em" || tag === "i") opts.italic = true;
+  if (tag === "code") opts.color = "176B65";
+  if (tag === "br") return "<w:r><w:br/></w:r>";
+  return [...node.childNodes].map(child => wordInline(child, opts)).join("");
+}
+
+function wordBlock(node) {
+  if (node.nodeType !== Node.ELEMENT_NODE) return "";
+  const tag = node.tagName.toLowerCase();
+  if (/^h[1-6]$/.test(tag)) {
+    const level = Math.min(3, Number(tag.slice(1)) - 2);
+    return wordParagraph([...node.childNodes].map(n => wordInline(n, { bold: true, color: "176B65" })).join(""), { style: `Heading${Math.max(1, level)}`, keep: true });
+  }
+  if (tag === "p") return wordParagraph([...node.childNodes].map(n => wordInline(n)).join(""));
+  if (tag === "blockquote") return wordParagraph([...node.childNodes].map(n => wordInline(n)).join(""), { style: "Quote" });
+  if (tag === "pre") return wordParagraph(wordRun(node.textContent || "", { color: "40545F" }), { style: "CodeBlock" });
+  if (tag === "ul" || tag === "ol") {
+    const numId = tag === "ol" ? 2 : 1;
+    return [...node.children].map(li => wordParagraph([...li.childNodes].map(n => wordInline(n)).join(""), { numbering: numId })).join("");
+  }
+  if (tag === "div" && node.classList.contains("table-scroll")) {
+    const table = node.querySelector("table");
+    return table ? wordTable(table) : [...node.childNodes].map(wordBlock).join("");
+  }
+  if (tag === "table") return wordTable(node);
+  if (tag === "hr") return wordParagraph(wordRun(" "), { style: "Normal" });
+  return [...node.childNodes].map(child => child.nodeType === Node.ELEMENT_NODE ? wordBlock(child) : "").join("");
+}
+
+function wordTable(table) {
+  const rows = [...table.querySelectorAll("tr")];
+  if (!rows.length) return "";
+  const colCount = Math.max(1, ...rows.map(row => row.children.length));
+  const width = Math.floor(9360 / colCount);
+  const rowXml = rows.map((row, rowIndex) => {
+    const cells = [...row.children];
+    let cellXml = "";
+    for (let i = 0; i < colCount; i++) {
+      const cell = cells[i];
+      const isHeader = rowIndex === 0 && (cell?.tagName.toLowerCase() === "th" || table.querySelector("thead"));
+      const content = cell ? [...cell.childNodes].map(n => wordInline(n, { bold: isHeader, color: isHeader ? "FFFFFF" : undefined })).join("") : wordRun("—");
+      const shading = isHeader ? '<w:shd w:fill="173B50"/>' : (rowIndex % 2 ? '<w:shd w:fill="F3F7F5"/>' : "");
+      cellXml += `<w:tc><w:tcPr><w:tcW w:w="${width}" w:type="dxa"/>${shading}<w:vAlign w:val="top"/></w:tcPr>${wordParagraph(content)}</w:tc>`;
+    }
+    const header = rowIndex === 0 ? '<w:trPr><w:tblHeader/></w:trPr>' : "";
+    return `<w:tr>${header}${cellXml}</w:tr>`;
+  }).join("");
+  return `<w:tbl><w:tblPr><w:tblW w:w="9360" w:type="dxa"/><w:tblBorders><w:top w:val="single" w:sz="5" w:color="B9C9C4"/><w:left w:val="single" w:sz="5" w:color="B9C9C4"/><w:bottom w:val="single" w:sz="5" w:color="B9C9C4"/><w:right w:val="single" w:sz="5" w:color="B9C9C4"/><w:insideH w:val="single" w:sz="5" w:color="B9C9C4"/><w:insideV w:val="single" w:sz="5" w:color="B9C9C4"/></w:tblBorders><w:tblLayout w:type="autofit"/></w:tblPr>${rowXml}</w:tbl>`;
+}
+
+async function buildRealDocx(contentNode, title, metadata = {}) {
+  if (!window.JSZip) throw new Error("No se pudo cargar el componente para generar Word. Revisá tu conexión a Internet y volvé a intentarlo.");
+  const clone = contentNode.cloneNode(true);
+  clone.querySelectorAll(".answer-actions, .export-actions, .completion-warning").forEach(node => node.remove());
+  const today = new Date().toLocaleDateString("es-AR", { day: "2-digit", month: "long", year: "numeric" });
+  const info = [
+    ["Año", metadata.year || `${selectedYear}.º año`],
+    ["Espacio curricular", metadata.subject || subject.value || "No especificado"],
+    ["Perfil", metadata.profile || profile.value || "No especificado"],
+    ["Tipo de acompañamiento", metadata.mode || mode.value || "No especificado"],
+    ["Fecha de elaboración", today]
+  ];
+  let body = wordParagraph(wordRun("TURISMO IA", { bold: true, color: "173B50", size: 34 }), { style: "Title" });
+  body += wordParagraph(wordRun("ESCUELA N.º 4-100 · VILLA 25 DE MAYO · SAN RAFAEL, MENDOZA", { bold: true, color: "1D716C", size: 19 }));
+  body += wordParagraph(wordRun("Asistente educativo · Diseño y Programación: Profesor en Ciencias de la Computación · Nelson Garro", { color: "687B84", size: 16 }));
+  body += wordParagraph(wordRun(title, { bold: true, color: "173B50", size: 30 }), { style: "Heading1", keep: true });
+  info.forEach(([label, value]) => { body += wordParagraph(wordRun(`${label}: `, { bold: true, color: "173B50" }) + wordRun(value)); });
+  body += wordParagraph(wordRun(" "));
+  body += [...clone.childNodes].map(wordBlock).join("");
+  body += wordParagraph(wordRun("Documento generado con TURISMO IA · Escuela N.º 4-100 «Villa 25 de Mayo»", { color: "60727D", size: 16 }), { style: "FooterText" });
+
+  const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+  <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1080" w:right="1020" w:bottom="1080" w:left="1020" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+  <w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:sz w:val="21"/><w:color w:val="263746"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="360" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>
+  <w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>
+  <w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:pPr><w:spacing w:after="80"/></w:pPr></w:style>
+  <w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="260" w:after="120"/></w:pPr><w:rPr><w:b/><w:color w:val="173B50"/><w:sz w:val="30"/></w:rPr></w:style>
+  <w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/></w:pPr><w:rPr><w:b/><w:color w:val="176B65"/><w:sz w:val="26"/></w:rPr></w:style>
+  <w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/></w:pPr><w:rPr><w:b/><w:color w:val="176B65"/><w:sz w:val="23"/></w:rPr></w:style>
+  <w:style w:type="paragraph" w:styleId="Quote"><w:name w:val="Quote"/><w:pPr><w:ind w:left="360"/><w:shd w:fill="EEF7F3"/></w:pPr><w:rPr><w:i/></w:rPr></w:style>
+  <w:style w:type="paragraph" w:styleId="CodeBlock"><w:name w:val="Code Block"/><w:pPr><w:shd w:fill="F2F5F4"/><w:ind w:left="180"/></w:pPr><w:rPr><w:rFonts w:ascii="Consolas" w:hAnsi="Consolas"/><w:sz w:val="18"/></w:rPr></w:style>
+  <w:style w:type="paragraph" w:styleId="FooterText"><w:name w:val="Footer Text"/><w:pPr><w:pBdr><w:top w:val="single" w:sz="5" w:color="CBD8D3"/></w:pBdr><w:spacing w:before="260"/></w:pPr><w:rPr><w:color w:val="60727D"/><w:sz w:val="16"/></w:rPr></w:style>
+  </w:styles>`;
+  const numberingXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+  <w:numbering xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:abstractNum w:abstractNumId="0"><w:nsid w:val="11AA11AA"/><w:multiLevelType w:val="singleLevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="bullet"/><w:lvlText w:val="•"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl></w:abstractNum>
+  <w:abstractNum w:abstractNumId="1"><w:nsid w:val="22BB22BB"/><w:multiLevelType w:val="singleLevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl></w:abstractNum>
+  <w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num><w:num w:numId="2"><w:abstractNumId w:val="1"/></w:num></w:numbering>`;
+  const zip = new window.JSZip();
+  zip.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`);
+  zip.folder("_rels").file(".rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`);
+  const word = zip.folder("word");
+  word.file("document.xml", documentXml);
+  word.file("styles.xml", stylesXml);
+  word.file("numbering.xml", numberingXml);
+  word.folder("_rels").file("document.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/></Relationships>`);
+  zip.folder("docProps").file("core.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${xmlEscape(title)}</dc:title><dc:creator>TURISMO IA · Escuela N.º 4-100</dc:creator><dc:subject>${xmlEscape(metadata.subject || subject.value || "")}</dc:subject></cp:coreProperties>`);
+  return zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", compression: "DEFLATE", compressionOptions: { level: 6 } });
+}
+
 function addExportActions(container, answerText, responseData = {}) {
   const actions = document.createElement("div");
   actions.className = "answer-actions";
   const label = document.createElement("span");
   label.className = "export-label";
-  label.textContent = "Guardar esta respuesta:";
+  label.textContent = "Exportar esta respuesta:";
 
   const title = /planificaci[oó]n|secuencia did[aá]ctica|cronograma/i.test(answerText)
     ? "Planificación didáctica TURISMO-IA"
@@ -365,18 +503,28 @@ function addExportActions(container, answerText, responseData = {}) {
 
   const wordButton = document.createElement("button");
   wordButton.type = "button";
-  wordButton.textContent = "Descargar Word";
-  wordButton.addEventListener("click", () => {
-    const documentHtml = buildExportDocument(container, title, metadata);
-    const blob = new Blob(["\ufeff", documentHtml], { type: "application/msword;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${safeFileName(`${title}-${subject.value}-${selectedYear}ano`)}.doc`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  wordButton.textContent = "Descargar Word (.docx)";
+  wordButton.addEventListener("click", async () => {
+    const originalText = wordButton.textContent;
+    wordButton.disabled = true;
+    wordButton.textContent = "Preparando Word…";
+    try {
+      const blob = await buildRealDocx(container, title, metadata);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${safeFileName(`${title}-${subject.value}-${selectedYear}ano`)}.docx`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 3000);
+    } catch (error) {
+      console.error("Error al generar DOCX:", error);
+      alert(error.message || "No se pudo generar el documento Word.");
+    } finally {
+      wordButton.disabled = false;
+      wordButton.textContent = originalText;
+    }
   });
 
   const pdfButton = document.createElement("button");
@@ -392,10 +540,16 @@ function addExportActions(container, answerText, responseData = {}) {
     printWindow.document.write(buildExportDocument(container, title, metadata));
     printWindow.document.close();
     printWindow.document.title = title;
-    setTimeout(() => {
+    const doPrint = () => {
       printWindow.focus();
       printWindow.print();
-    }, 500);
+    };
+    if (printWindow.document.fonts && printWindow.document.fonts.ready) {
+      printWindow.document.fonts.ready.then(() => setTimeout(doPrint, 250));
+    } else {
+      printWindow.addEventListener("load", () => setTimeout(doPrint, 350), { once: true });
+      setTimeout(doPrint, 900);
+    }
   });
 
   actions.append(label, wordButton, pdfButton);
