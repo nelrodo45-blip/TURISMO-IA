@@ -315,3 +315,12 @@ textarea:disabled{opacity:.7}
   .answer-actions button { min-height: 42px; }
   .reply th, .reply td { min-width: 145px; }
 }
+
+
+/* TURISMO IA 2.1 · Exportación Word DOCX y PDF */
+.answer-actions button:disabled { opacity: .65; cursor: wait; transform: none; }
+.answer-actions .export-label { letter-spacing: .1px; }
+@media print {
+  .answer-actions, .clear-history, #form, .warning { display: none !important; }
+  .messages { max-height: none !important; overflow: visible !important; }
+}
