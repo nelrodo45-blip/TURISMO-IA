@@ -96,231 +96,40 @@ form button:disabled{opacity:.65;cursor:wait}
 textarea:disabled{opacity:.7}
 
 
-/* =========================================================
-   TURISMO IA – Tablas Markdown responsivas
-   El desplazamiento horizontal se aplica al contenedor,
-   no al elemento table, para preservar el cálculo de columnas.
-   ========================================================= */
-.reply {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-
-.table-scroll {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  margin: 16px 0;
-  -webkit-overflow-scrolling: touch;
-}
-
-.table-scroll table {
-  display: table;
-  width: max-content;
-  min-width: 100%;
-  max-width: none;
-  border-collapse: collapse;
-  border-spacing: 0;
-  font-size: 14px;
-  line-height: 1.5;
-}
-
-.table-scroll th,
-.table-scroll td {
-  min-width: 155px;
-  padding: 11px 12px;
-  border: 1px solid #d8e5e1;
-  text-align: left;
-  vertical-align: top;
-  white-space: normal;
-  overflow-wrap: break-word;
-}
-
-.table-scroll th {
-  background: #173b50;
-  color: #fff;
-  font-weight: 700;
-}
-
-.table-scroll tbody tr:nth-child(even) { background: #f0f6f4; }
-.table-scroll tbody tr:nth-child(odd) { background: #fff; }
-.table-scroll ul,
-.table-scroll ol { padding-left: 18px; margin: 5px 0; }
-.table-scroll li { margin: 3px 0; }
-
-@media (max-width: 760px) {
-  .table-scroll { margin: 12px 0; }
-  .table-scroll table { font-size: 13px; }
-  .table-scroll th,
-  .table-scroll td { min-width: 160px; padding: 10px; }
-}
-
-
-/* Corrección de desbordamiento y legibilidad de tablas generadas por IA */
-.layout { grid-template-columns: 275px minmax(0, 1fr); }
-.layout > *, .chat, .messages, .reply, .table-scroll { min-width: 0; }
-.messages { width: 100%; overflow-x: hidden; }
-.reply { width: 100%; max-width: 100%; overflow-x: hidden; overflow-wrap: anywhere; }
-.table-scroll {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  contain: inline-size;
-  scrollbar-width: thin;
-}
-.table-scroll table {
-  width: 100%;
-  min-width: 100%;
-  max-width: 100%;
-  table-layout: fixed;
-  border-collapse: collapse;
-  overflow-wrap: anywhere;
-}
-.table-scroll th, .table-scroll td {
-  min-width: 0;
-  padding: 10px 11px;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  word-break: normal;
-  vertical-align: top;
-}
-.table-scroll th { word-break: normal; }
-.table-scroll td.empty-cell { color: #84939a; text-align: center; font-style: italic; }
-@media (max-width: 760px) {
-  .layout { grid-template-columns: minmax(0, 1fr); }
-  .table-scroll { overscroll-behavior-x: contain; }
-  .table-scroll table { min-width: 620px; width: 100%; table-layout: fixed; }
-  .table-scroll th, .table-scroll td { min-width: 0; padding: 9px 10px; font-size: 12px; }
-}
-@media (max-width: 420px) {
-  .table-scroll table { min-width: 600px; }
-}
-
-/* =========================================================
-   TURISMO IA – Segunda mejora de tablas
-   Mantiene las columnas legibles y desplaza SOLO la tabla
-   cuando el panel disponible no alcanza para mostrarla.
-   ========================================================= */
-.reply .table-scroll {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  padding-bottom: 7px;
-}
-.reply .table-scroll table {
-  display: table;
-  width: max-content;
-  min-width: 960px;
-  max-width: none;
-  table-layout: auto;
-  border-collapse: collapse;
-}
-.reply .table-scroll th,
-.reply .table-scroll td {
-  min-width: 155px;
-  max-width: 260px;
-  padding: 11px 12px;
-  white-space: normal;
-  overflow-wrap: break-word;
-  word-break: normal;
-  vertical-align: top;
-}
-.reply .table-scroll th:first-child,
-.reply .table-scroll td:first-child { min-width: 145px; }
-.reply .table-scroll th { position: static; line-height: 1.35; }
-@media (max-width: 760px) {
-  .reply .table-scroll table { min-width: 900px; }
-  .reply .table-scroll th,
-  .reply .table-scroll td {
-    min-width: 145px;
-    max-width: 230px;
-    padding: 9px 10px;
-    font-size: 13px;
-  }
-}
-
-
-/* Acciones de exportación de las respuestas */
-.answer-actions{
-  display:flex;
-  flex-wrap:wrap;
-  gap:9px;
-  margin-top:18px;
-  padding-top:13px;
-  border-top:1px solid #dce8e3;
-}
-.answer-actions button{
-  border:1px solid #cbded6;
-  border-radius:9px;
-  background:#f4faf7;
-  color:#174b58;
-  padding:10px 13px;
-  font:600 13px 'DM Sans',sans-serif;
-  cursor:pointer;
-  transition:background .2s ease, transform .2s ease;
-}
-.answer-actions button:hover{
-  background:#e3f2eb;
-  transform:translateY(-1px);
-}
-@media(max-width:480px){
-  .answer-actions{flex-direction:column}
-  .answer-actions button{width:100%;min-height:44px}
-}
-@media print{
-  .answer-actions{display:none!important}
-}
-
-
-/* TURISMO IA 2.0: historial de sesión y exportación institucional */
-.chathead { align-items: center; }
-.chathead .clear-history {
-  margin-left: 0; border: 1px solid #d7e6df; border-radius: 8px;
-  background: #f6faf8; color: #1d716c; padding: 8px 11px;
-  font: 700 12px 'DM Sans', sans-serif; cursor: pointer;
-}
-.chathead .clear-history:hover { background: #eaf4ef; }
-.answer-actions {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 9px;
-  margin-top: 18px; padding-top: 13px; border-top: 1px solid #d8e5df;
-}
-.answer-actions .export-label { flex-basis: 100%; color: #536978; font-size: 12px; font-weight: 700; }
-.answer-actions button {
-  border: 1px solid #1d716c; border-radius: 8px; background: #fff;
-  color: #1d716c; padding: 9px 12px; font: 700 12px 'DM Sans', sans-serif; cursor: pointer;
-}
-.answer-actions button:hover { background: #edf7f2; }
-.completion-warning {
-  margin: 14px 0 0; padding: 10px 12px; border-left: 4px solid #c58a35;
-  background: #fff8e9; color: #76521d; border-radius: 6px; font-size: 13px;
-}
-.table-scroll { width: 100%; max-width: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; margin: 12px 0; }
-.table-scroll table { display: table; width: max-content; min-width: 100%; max-width: none; border-collapse: collapse; }
-.reply table { display: table; width: max-content; min-width: 100%; max-width: none; overflow: visible; border-collapse: collapse; }
-.reply th, .reply td { min-width: 150px; max-width: 340px; overflow-wrap: anywhere; vertical-align: top; }
-@media(max-width:760px) {
-  .chathead { align-items: flex-start; }
-  .chathead .clear-history { margin-left: 0; }
-  .answer-actions button { min-height: 42px; }
-  .reply th, .reply td { min-width: 145px; }
-}
-
-
-/* TURISMO IA 2.1 · Exportación Word DOCX y PDF */
-.answer-actions button:disabled { opacity: .65; cursor: wait; transform: none; }
-.answer-actions .export-label { letter-spacing: .1px; }
-@media print {
-  .answer-actions, .clear-history, #form, .warning { display: none !important; }
-  .messages { max-height: none !important; overflow: visible !important; }
-}
+/* TURISMO-IA 2.2 · Identidad educativa institucional */
+:root{--tia-navy:#17365D;--tia-blue:#245B83;--tia-sky:#80C7E8;--tia-sky-pale:#EEF7FC;--tia-ink:#24364B;--tia-line:#D5E4ED;--tia-white:#FFFFFF}
+body{background:#F3F7FA;color:var(--tia-ink)}
+header{border-bottom:3px solid var(--tia-sky);box-shadow:0 2px 12px rgba(23,54,93,.06)}
+.brand{color:var(--tia-navy)}
+.brand b{color:var(--tia-navy)}
+.brand small{color:#60788C}
+.school{color:var(--tia-blue)}
+.signature{color:#526A7B}
+.signature a{color:var(--tia-blue)}
+.hero{background:linear-gradient(115deg,#17365D 0%,#245B83 68%,#397FA5 100%);box-shadow:0 12px 28px rgba(23,54,93,.12)}
+.hero small{color:#BDE8FA}
+.hero em{color:#A8DFF5}
+.tag{border-color:#D9F1FC88;background:#FFFFFF0D}
+.globe{color:#D9F3FC;background:radial-gradient(circle,#80C7E8,#245B83);box-shadow:0 0 55px #80C7E855}
+aside,.chat,.features article{border-color:var(--tia-line);box-shadow:0 4px 16px rgba(23,54,93,.035)}
+h2{color:var(--tia-navy)}
+label{color:#526A7B}
+select,textarea{border-color:#C8DCE8;background:#FBFDFF;color:var(--tia-ink)}
+select:focus,textarea:focus{outline:3px solid #80C7E855;border-color:#398AB5}
+.years button{border-color:#C8DCE8;background:#F5F9FC;color:#45647D}
+.years button.active,.years button:hover{background:var(--tia-navy);color:#fff;border-color:var(--tia-navy)}
+.curriculum-card{background:var(--tia-sky-pale);border-color:#C8E3F1}
+.curriculum-title,.features b{color:var(--tia-blue)}
+.note{color:#355D78;background:#EEF7FC;border-left:4px solid var(--tia-sky)}
+.chathead{border-bottom-color:var(--tia-line)}
+.chathead b{color:var(--tia-blue)}
+.chathead span{color:#176044;background:#EAF6EF}
+.reply{background:#F0F7FB;color:var(--tia-ink)}
+.reply h3,.reply h4{color:var(--tia-blue)}
+.user{background:#DFF0F8;color:var(--tia-navy)}
+form button{background:var(--tia-navy);color:#fff}
+form button:hover{background:#245B83}
+.clear-history{border:1px solid #C8DCE8!important;background:#F5F9FC!important;color:var(--tia-blue)!important;border-radius:8px!important;padding:8px 11px!important;cursor:pointer}
+.warning{color:#60788C}
+footer{color:#60788C}
+@media(max-width:760px){.hero{background:linear-gradient(135deg,#17365D,#245B83)}.chathead{gap:9px}}
