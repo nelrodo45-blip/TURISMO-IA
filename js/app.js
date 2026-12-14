@@ -299,36 +299,36 @@ function buildExportDocument(contentNode, title, metadata = {}) {
     wrapper.style.width = "100%";
   });
   const styles = `
-    @page { size: A4; margin: 19mm 17mm 19mm; }
+    @page { size: A4; margin: 18mm 16mm 19mm; @bottom-center { content: "TURISMO-IA · Página " counter(page); color: #526A7B; font: 8pt Arial, sans-serif; } }
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
-    body { font-family: Arial, Helvetica, sans-serif; color: #263746; line-height: 1.52; font-size: 10.5pt; }
-    .institution { border-bottom: 3px solid #398b82; padding: 0 0 11px; margin: 0 0 20px; }
-    .institution .brand { color: #173b50; font-size: 19pt; font-weight: 800; letter-spacing: 1.1px; }
-    .institution .school { color: #1d716c; font-size: 9pt; font-weight: 700; margin-top: 4px; letter-spacing: .3px; }
-    .institution .credit { color: #687b84; font-size: 8pt; margin-top: 4px; }
-    h1 { color: #173b50; font-size: 20pt; line-height: 1.2; margin: 0 0 12px; }
-    h2,h3,h4,h5,h6 { color: #176b65; line-height: 1.25; margin: 17px 0 7px; page-break-after: avoid; break-after: avoid; }
-    h3 { font-size: 14pt; } h4 { font-size: 12pt; }
-    p { margin: 6px 0 10px; orphans: 3; widows: 3; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #24364B; line-height: 1.5; font-size: 10.5pt; }
+    .institution { background: #17365D; color: #fff; border-bottom: 5px solid #80C7E8; padding: 15px 17px 13px; margin: 0 0 20px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .institution .brand { color: #fff; font-size: 21pt; font-weight: 800; letter-spacing: 1.2px; }
+    .institution .school { color: #D9F0FC; font-size: 9pt; font-weight: 700; margin-top: 5px; letter-spacing: .25px; }
+    .institution .credit { color: #E8F4FA; font-size: 8pt; margin-top: 5px; }
+    h1 { color: #17365D; font-size: 20pt; line-height: 1.2; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 2px solid #80C7E8; }
+    h2,h3,h4,h5,h6 { color: #245B83; line-height: 1.25; margin: 16px 0 7px; page-break-after: avoid; break-after: avoid; }
+    h2 { font-size: 16pt; } h3 { font-size: 13pt; } h4 { font-size: 11.5pt; }
+    p { margin: 6px 0 9px; orphans: 3; widows: 3; }
     ul,ol { padding-left: 23px; margin: 7px 0 12px; }
     li { margin: 4px 0; padding-left: 2px; }
-    .metadata { background: #f1f7f4; border: 1px solid #d7e6df; border-left: 4px solid #398b82; padding: 11px 13px; margin: 13px 0 21px; font-size: 9pt; page-break-inside: avoid; }
+    .metadata { background: #EEF7FC; border: 1px solid #C8E3F1; border-left: 5px solid #2877A8; padding: 11px 13px; margin: 13px 0 20px; font-size: 9pt; page-break-inside: avoid; break-inside: avoid; }
     .metadata div { margin: 3px 0; }
-    .table-scroll { width: 100%; overflow: visible; margin: 13px 0 16px; }
-    table { width: 100%; border-collapse: collapse; margin: 0; font-size: 8.7pt; page-break-inside: auto; break-inside: auto; }
+    .table-scroll { width: 100%; overflow: visible; margin: 12px 0 15px; }
+    table { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 0; font-size: 8.2pt; page-break-inside: auto; break-inside: auto; }
     thead { display: table-header-group; }
     tfoot { display: table-footer-group; }
     tr { page-break-inside: avoid; break-inside: avoid; }
-    th { background: #173b50 !important; color: #fff !important; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    th,td { border: 1px solid #b9c9c4; padding: 7px 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
-    tr:nth-child(even) td { background: #f3f7f5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    blockquote { border-left: 4px solid #398b82; padding: 8px 13px; background: #eef7f3; margin: 12px 0; page-break-inside: avoid; }
-    code,pre { background: #f2f5f4; white-space: pre-wrap; overflow-wrap: anywhere; font-family: Consolas, monospace; }
-    pre { padding: 10px; border: 1px solid #dce6e2; }
-    a { color: #176b65; text-decoration: underline; }
-    .footer { border-top: 1px solid #cbd8d3; margin-top: 26px; padding-top: 8px; color: #60727d; font-size: 8pt; }
-    @media print { a { color: #176b65; } }
+    th { background: #17365D !important; color: #fff !important; font-weight: bold; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    th,td { border: 1px solid #B8CBD8; padding: 6px 7px; text-align: left; vertical-align: top; overflow-wrap: anywhere; word-break: normal; }
+    tr:nth-child(even) td { background: #F2F7FA; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    blockquote { border-left: 4px solid #80C7E8; padding: 8px 13px; background: #EEF7FC; margin: 12px 0; page-break-inside: avoid; break-inside: avoid; }
+    code,pre { background: #F1F5F8; white-space: pre-wrap; overflow-wrap: anywhere; font-family: Consolas, monospace; }
+    pre { padding: 10px; border: 1px solid #D6E2EA; }
+    a { color: #245B83; text-decoration: underline; }
+    .footer { border-top: 2px solid #80C7E8; margin-top: 25px; padding-top: 8px; color: #526A7B; font-size: 8pt; }
+    @media print { a { color: #245B83; } }
   `;
   const meta = [
     `<div><b>Año:</b> ${escapeHtml(metadata.year || `${selectedYear}.º`)}</div>`,
@@ -338,10 +338,10 @@ function buildExportDocument(contentNode, title, metadata = {}) {
     `<div><b>Fecha de elaboración:</b> ${escapeHtml(new Date().toLocaleDateString("es-AR", { day: "2-digit", month: "long", year: "numeric" }))}</div>`
   ].join("");
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)}</title><style>${styles}</style></head><body>
-    <header class="institution"><div class="brand">TURISMO IA</div><div class="school">ESCUELA N.º 4-100 · VILLA 25 DE MAYO · SAN RAFAEL, MENDOZA</div><div class="credit">Asistente educativo · Diseño y Programación: Profesor en Ciencias de la Computación · Nelson Garro</div></header>
+    <header class="institution"><div class="brand">TURISMO-IA</div><div class="school">ESCUELA N.º 4-100 · VILLA 25 DE MAYO · SAN RAFAEL, MENDOZA</div><div class="credit">Asistente educativo · Diseño y Programación: Profesor en Ciencias de la Computación · Nelson Garro</div></header>
     <h1>${escapeHtml(title)}</h1><section class="metadata">${meta}</section>
     <main>${clone.innerHTML}</main>
-    <div class="footer">Documento generado con TURISMO IA · Escuela N.º 4-100 «Villa 25 de Mayo»</div>
+    <div class="footer">Documento generado con TURISMO-IA · Escuela N.º 4-100 «Villa 25 de Mayo»</div>
   </body></html>`;
 }
 
@@ -384,7 +384,7 @@ function wordInline(node, inherited = {}) {
   const opts = { ...inherited };
   if (tag === "strong" || tag === "b") opts.bold = true;
   if (tag === "em" || tag === "i") opts.italic = true;
-  if (tag === "code") opts.color = "176B65";
+  if (tag === "code") opts.color = "245B83";
   if (tag === "br") return "<w:r><w:br/></w:r>";
   return [...node.childNodes].map(child => wordInline(child, opts)).join("");
 }
@@ -394,7 +394,7 @@ function wordBlock(node) {
   const tag = node.tagName.toLowerCase();
   if (/^h[1-6]$/.test(tag)) {
     const level = Math.min(3, Number(tag.slice(1)) - 2);
-    return wordParagraph([...node.childNodes].map(n => wordInline(n, { bold: true, color: "176B65" })).join(""), { style: `Heading${Math.max(1, level)}`, keep: true });
+    return wordParagraph([...node.childNodes].map(n => wordInline(n, { bold: true, color: "245B83" })).join(""), { style: `Heading${Math.max(1, level)}`, keep: true });
   }
   if (tag === "p") return wordParagraph([...node.childNodes].map(n => wordInline(n)).join(""));
   if (tag === "blockquote") return wordParagraph([...node.childNodes].map(n => wordInline(n)).join(""), { style: "Quote" });
@@ -416,7 +416,16 @@ function wordTable(table) {
   const rows = [...table.querySelectorAll("tr")];
   if (!rows.length) return "";
   const colCount = Math.max(1, ...rows.map(row => row.children.length));
-  const width = Math.floor(9360 / colCount);
+  // Distribución equilibrada: en planificaciones de cinco columnas se reserva
+  // más espacio a actividades y evaluación para evitar celdas excesivamente estrechas.
+  const widthSets = {
+    2: [4680, 4680],
+    3: [2200, 3600, 3560],
+    4: [1700, 2300, 3000, 2360],
+    5: [1450, 1650, 2500, 1700, 2060],
+    6: [1250, 1450, 2050, 1500, 1550, 1560]
+  };
+  const widths = widthSets[colCount] || Array.from({ length: colCount }, () => Math.floor(9360 / colCount));
   const rowXml = rows.map((row, rowIndex) => {
     const cells = [...row.children];
     let cellXml = "";
@@ -424,13 +433,15 @@ function wordTable(table) {
       const cell = cells[i];
       const isHeader = rowIndex === 0 && (cell?.tagName.toLowerCase() === "th" || table.querySelector("thead"));
       const content = cell ? [...cell.childNodes].map(n => wordInline(n, { bold: isHeader, color: isHeader ? "FFFFFF" : undefined })).join("") : wordRun("—");
-      const shading = isHeader ? '<w:shd w:fill="173B50"/>' : (rowIndex % 2 ? '<w:shd w:fill="F3F7F5"/>' : "");
-      cellXml += `<w:tc><w:tcPr><w:tcW w:w="${width}" w:type="dxa"/>${shading}<w:vAlign w:val="top"/></w:tcPr>${wordParagraph(content)}</w:tc>`;
+      const shading = isHeader ? '<w:shd w:fill="17365D"/>' : (rowIndex % 2 ? '<w:shd w:fill="F1F6FA"/>' : "");
+      const cellWidth = widths[i] || Math.floor(9360 / colCount);
+      cellXml += `<w:tc><w:tcPr><w:tcW w:w="${cellWidth}" w:type="dxa"/>${shading}<w:vAlign w:val="top"/><w:tcMar><w:top w:w="90" w:type="dxa"/><w:start w:w="100" w:type="dxa"/><w:bottom w:w="90" w:type="dxa"/><w:end w:w="100" w:type="dxa"/></w:tcMar></w:tcPr>${wordParagraph(content)}</w:tc>`;
     }
-    const header = rowIndex === 0 ? '<w:trPr><w:tblHeader/></w:trPr>' : "";
+    const header = rowIndex === 0 ? '<w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>' : '<w:trPr><w:cantSplit/></w:trPr>';
     return `<w:tr>${header}${cellXml}</w:tr>`;
   }).join("");
-  return `<w:tbl><w:tblPr><w:tblW w:w="9360" w:type="dxa"/><w:tblBorders><w:top w:val="single" w:sz="5" w:color="B9C9C4"/><w:left w:val="single" w:sz="5" w:color="B9C9C4"/><w:bottom w:val="single" w:sz="5" w:color="B9C9C4"/><w:right w:val="single" w:sz="5" w:color="B9C9C4"/><w:insideH w:val="single" w:sz="5" w:color="B9C9C4"/><w:insideV w:val="single" w:sz="5" w:color="B9C9C4"/></w:tblBorders><w:tblLayout w:type="autofit"/></w:tblPr>${rowXml}</w:tbl>`;
+  const grid = widths.map(w => `<w:gridCol w:w="${w}"/>`).join("");
+  return `<w:tbl><w:tblPr><w:tblW w:w="9360" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblBorders><w:top w:val="single" w:sz="5" w:color="B8CBD8"/><w:left w:val="single" w:sz="5" w:color="B8CBD8"/><w:bottom w:val="single" w:sz="5" w:color="B8CBD8"/><w:right w:val="single" w:sz="5" w:color="B8CBD8"/><w:insideH w:val="single" w:sz="5" w:color="B8CBD8"/><w:insideV w:val="single" w:sz="5" w:color="B8CBD8"/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="90" w:type="dxa"/><w:start w:w="100" w:type="dxa"/><w:bottom w:w="90" w:type="dxa"/><w:end w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${grid}</w:tblGrid>${rowXml}</w:tbl>`;
 }
 
 async function buildRealDocx(contentNode, title, metadata = {}) {
@@ -445,25 +456,25 @@ async function buildRealDocx(contentNode, title, metadata = {}) {
     ["Tipo de acompañamiento", metadata.mode || mode.value || "No especificado"],
     ["Fecha de elaboración", today]
   ];
-  let body = wordParagraph(wordRun("TURISMO IA", { bold: true, color: "173B50", size: 34 }), { style: "Title" });
-  body += wordParagraph(wordRun("ESCUELA N.º 4-100 · VILLA 25 DE MAYO · SAN RAFAEL, MENDOZA", { bold: true, color: "1D716C", size: 19 }));
-  body += wordParagraph(wordRun("Asistente educativo · Diseño y Programación: Profesor en Ciencias de la Computación · Nelson Garro", { color: "687B84", size: 16 }));
-  body += wordParagraph(wordRun(title, { bold: true, color: "173B50", size: 30 }), { style: "Heading1", keep: true });
-  info.forEach(([label, value]) => { body += wordParagraph(wordRun(`${label}: `, { bold: true, color: "173B50" }) + wordRun(value)); });
+  let body = wordParagraph(wordRun("TURISMO IA", { bold: true, color: "17365D", size: 34 }), { style: "Title" });
+  body += wordParagraph(wordRun("ESCUELA N.º 4-100 · VILLA 25 DE MAYO · SAN RAFAEL, MENDOZA", { bold: true, color: "2877A8", size: 19 }));
+  body += wordParagraph(wordRun("Asistente educativo · Diseño y Programación: Profesor en Ciencias de la Computación · Nelson Garro", { color: "526A7B", size: 16 }));
+  body += wordParagraph(wordRun(title, { bold: true, color: "17365D", size: 30 }), { style: "Heading1", keep: true });
+  info.forEach(([label, value]) => { body += wordParagraph(wordRun(`${label}: `, { bold: true, color: "17365D" }) + wordRun(value)); });
   body += wordParagraph(wordRun(" "));
   body += [...clone.childNodes].map(wordBlock).join("");
   body += wordParagraph(wordRun("Documento generado con TURISMO IA · Escuela N.º 4-100 «Villa 25 de Mayo»", { color: "60727D", size: 16 }), { style: "FooterText" });
 
   const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-  <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1080" w:right="1020" w:bottom="1080" w:left="1020" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:headerReference w:type="default" r:id="rId3"/><w:footerReference w:type="default" r:id="rId4"/><w:pgMar w:top="1180" w:right="900" w:bottom="1180" w:left="900" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>`;
   const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
   <w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
   <w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial"/><w:sz w:val="21"/><w:color w:val="263746"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="360" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>
   <w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>
   <w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:pPr><w:spacing w:after="80"/></w:pPr></w:style>
-  <w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="260" w:after="120"/></w:pPr><w:rPr><w:b/><w:color w:val="173B50"/><w:sz w:val="30"/></w:rPr></w:style>
-  <w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/></w:pPr><w:rPr><w:b/><w:color w:val="176B65"/><w:sz w:val="26"/></w:rPr></w:style>
-  <w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/></w:pPr><w:rPr><w:b/><w:color w:val="176B65"/><w:sz w:val="23"/></w:rPr></w:style>
+  <w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="260" w:after="120"/></w:pPr><w:rPr><w:b/><w:color w:val="17365D"/><w:sz w:val="30"/></w:rPr></w:style>
+  <w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/></w:pPr><w:rPr><w:b/><w:color w:val="245B83"/><w:sz w:val="26"/></w:rPr></w:style>
+  <w:style w:type="paragraph" w:styleId="Heading3"><w:name w:val="heading 3"/><w:basedOn w:val="Normal"/><w:pPr><w:keepNext/></w:pPr><w:rPr><w:b/><w:color w:val="245B83"/><w:sz w:val="23"/></w:rPr></w:style>
   <w:style w:type="paragraph" w:styleId="Quote"><w:name w:val="Quote"/><w:pPr><w:ind w:left="360"/><w:shd w:fill="EEF7F3"/></w:pPr><w:rPr><w:i/></w:rPr></w:style>
   <w:style w:type="paragraph" w:styleId="CodeBlock"><w:name w:val="Code Block"/><w:pPr><w:shd w:fill="F2F5F4"/><w:ind w:left="180"/></w:pPr><w:rPr><w:rFonts w:ascii="Consolas" w:hAnsi="Consolas"/><w:sz w:val="18"/></w:rPr></w:style>
   <w:style w:type="paragraph" w:styleId="FooterText"><w:name w:val="Footer Text"/><w:pPr><w:pBdr><w:top w:val="single" w:sz="5" w:color="CBD8D3"/></w:pBdr><w:spacing w:before="260"/></w:pPr><w:rPr><w:color w:val="60727D"/><w:sz w:val="16"/></w:rPr></w:style>
@@ -474,13 +485,15 @@ async function buildRealDocx(contentNode, title, metadata = {}) {
   <w:abstractNum w:abstractNumId="1"><w:nsid w:val="22BB22BB"/><w:multiLevelType w:val="singleLevel"/><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr></w:lvl></w:abstractNum>
   <w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num><w:num w:numId="2"><w:abstractNumId w:val="1"/></w:num></w:numbering>`;
   const zip = new window.JSZip();
-  zip.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`);
+  zip.file("[Content_Types].xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`);
   zip.folder("_rels").file(".rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`);
   const word = zip.folder("word");
   word.file("document.xml", documentXml);
   word.file("styles.xml", stylesXml);
   word.file("numbering.xml", numberingXml);
-  word.folder("_rels").file("document.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/></Relationships>`);
+  word.file("header1.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="12" w:color="80C7E8" w:space="5"/></w:pBdr></w:pPr><w:r><w:rPr><w:b/><w:color w:val="17365D"/><w:sz w:val="18"/></w:rPr><w:t>TURISMO-IA · ESCUELA N.º 4-100 · VILLA 25 DE MAYO</w:t></w:r></w:p></w:hdr>`);
+  word.file("footer1.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:jc w:val="center"/><w:pBdr><w:top w:val="single" w:sz="6" w:color="80C7E8" w:space="5"/></w:pBdr></w:pPr><w:r><w:rPr><w:color w:val="526A7B"/><w:sz w:val="16"/></w:rPr><w:t>Documento educativo institucional · Página </w:t></w:r><w:fldSimple w:instr="PAGE"><w:r><w:t>1</w:t></w:r></w:fldSimple></w:p></w:ftr>`);
+  word.folder("_rels").file("document.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>`);
   zip.folder("docProps").file("core.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${xmlEscape(title)}</dc:title><dc:creator>TURISMO IA · Escuela N.º 4-100</dc:creator><dc:subject>${xmlEscape(metadata.subject || subject.value || "")}</dc:subject></cp:coreProperties>`);
   return zip.generateAsync({ type: "blob", mimeType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", compression: "DEFLATE", compressionOptions: { level: 6 } });
 }
