@@ -96,7 +96,7 @@ form button:disabled{opacity:.65;cursor:wait}
 textarea:disabled{opacity:.7}
 
 
-/* TURISMO-IA 2.2 · Identidad educativa institucional */
+/* TURISMO-IA 2.3 · Identidad educativa institucional */
 :root{--tia-navy:#17365D;--tia-blue:#245B83;--tia-sky:#80C7E8;--tia-sky-pale:#EEF7FC;--tia-ink:#24364B;--tia-line:#D5E4ED;--tia-white:#FFFFFF}
 body{background:#F3F7FA;color:var(--tia-ink)}
 header{border-bottom:3px solid var(--tia-sky);box-shadow:0 2px 12px rgba(23,54,93,.06)}
@@ -133,3 +133,12 @@ form button:hover{background:#245B83}
 .warning{color:#60788C}
 footer{color:#60788C}
 @media(max-width:760px){.hero{background:linear-gradient(135deg,#17365D,#245B83)}.chathead{gap:9px}}
+
+
+/* TURISMO-IA 2.3 · Acciones de exportación */
+.answer-actions{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:14px 0 2px;padding-top:12px;border-top:1px solid #D5E4ED}
+.export-label{width:100%;font-size:11px;font-weight:700;color:#526A7B}
+.answer-actions button{border:1px solid #B8D3E3;border-radius:9px;background:#fff;color:#17365D;padding:9px 12px;font:700 12px 'DM Sans',sans-serif;cursor:pointer;transition:background .15s ease,border-color .15s ease}
+.answer-actions button:hover{background:#EEF7FC;border-color:#80C7E8}
+.answer-actions button:disabled{opacity:.6;cursor:wait}
+@media(max-width:520px){.answer-actions button{flex:1 1 100%}}
