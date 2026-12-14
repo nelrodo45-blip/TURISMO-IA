@@ -669,7 +669,7 @@ async function sendQuestion(question) {
     // Hasta 3 intentos ante fallas transitorias de red o del servidor.
     for (let attempt = 1; attempt <= 3; attempt++) {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 45000);
+      const timeoutId = setTimeout(() => controller.abort(), 60000);
 
       try {
         const response = await fetch(API_URL, {
@@ -681,7 +681,13 @@ async function sendQuestion(question) {
         const result = await response.json().catch(() => ({}));
 
         if (!response.ok || !result.ok || !result.answer) {
-          const error = new Error(result.detalle || result.error || `El servidor respondió con HTTP ${response.status}.`);
+          let message = result.error || `El servidor respondió con HTTP ${response.status}.`;
+          if ([429, 500, 502, 503, 504].includes(response.status)) {
+            message = "Gemini está temporalmente saturado o demorando la respuesta. TURISMO-IA volverá a intentarlo automáticamente.";
+          } else if (result.detalle && response.status !== 401 && response.status !== 403) {
+            message = result.detalle;
+          }
+          const error = new Error(message);
           error.status = response.status;
           throw error;
         }
