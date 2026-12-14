@@ -1,3 +1,4 @@
+// TURISMO-IA 2.4 · Historial persistente local y recuperación del contexto.
 let curriculumData;
 let selectedYear = 3;
 const API_URL = "https://turismo-ia-api.nelrodo45.workers.dev/chat";
@@ -538,9 +539,14 @@ function addExportActions(container, answerText, responseData = {}) {
     ? "Planificación didáctica TURISMO-IA"
     : "Respuesta TURISMO-IA";
   const metadata = {
-    year: `${selectedYear}.º año`, subject: subject.value,
-    profile: profile.value === "docente" ? "Docente" : "Estudiante",
-    mode: mode.value
+    year: typeof responseData.year === "number"
+      ? `${responseData.year}.º año`
+      : (responseData.year || responseData.yearLabel || `${selectedYear}.º año`),
+    subject: responseData.subject || subject.value,
+    profile: responseData.profile === "docente" ? "Docente" :
+      (responseData.profile === "estudiante" ? "Estudiante" :
+      (responseData.profile || (profile.value === "docente" ? "Docente" : "Estudiante"))),
+    mode: responseData.mode || mode.value
   };
 
   const wordButton = document.createElement("button");
@@ -608,7 +614,11 @@ function safeFileName(value) {
     .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
-const HISTORY_KEY = "turismo-ia-session-v2";
+// TURISMO-IA 2.4: historial persistente en este navegador.
+// No se envía a Gemini ni al Worker. En equipos compartidos, borrar el historial
+// al finalizar la actividad para evitar que otras personas vean consultas anteriores.
+const HISTORY_KEY = "turismo-ia-history-v3";
+const LEGACY_HISTORY_KEY = "turismo-ia-session-v2";
 const HISTORY_LIMIT = 40;
 
 function addMessage(role, text, options = {}) {
@@ -616,6 +626,7 @@ function addMessage(role, text, options = {}) {
   message.className = role === "user" ? "user" : "reply markdown-content";
   message.dataset.role = role;
   message.dataset.rawText = String(text || "");
+  message.dataset.context = JSON.stringify(getConversationContext());
   if (role === "user") message.textContent = text;
   else renderAnswer(message, text);
   messages.appendChild(message);
@@ -623,32 +634,122 @@ function addMessage(role, text, options = {}) {
   return message;
 }
 
+function getConversationContext() {
+  return {
+    year: selectedYear,
+    subject: subject.value || "",
+    profile: profile.value || "estudiante",
+    mode: mode.value || "Explicarme un tema"
+  };
+}
+
 function persistConversation() {
   try {
     const items = [...messages.children]
-      .filter(node => node.dataset.role === "user" || node.dataset.role === "assistant")
+      .filter(node =>
+        (node.dataset.role === "user" || node.dataset.role === "assistant") &&
+        node.dataset.pending !== "true"
+      )
       .slice(-HISTORY_LIMIT)
-      .map(node => ({ role: node.dataset.role, text: node.dataset.rawText || node.textContent || "" }));
-    sessionStorage.setItem(HISTORY_KEY, JSON.stringify(items));
+      .map(node => ({
+        role: node.dataset.role,
+        text: node.dataset.rawText || node.textContent || "",
+        context: (() => { try { return JSON.parse(node.dataset.context || "null"); } catch { return null; } })(),
+        exportable: node.dataset.exportable === "true"
+      }));
+
+    const record = {
+      version: 3,
+      updatedAt: new Date().toISOString(),
+      context: getConversationContext(),
+      messages: items
+    };
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(record));
   } catch (error) {
-    console.warn("No se pudo guardar el historial de esta sesión:", error);
+    console.warn("No se pudo guardar el historial local de TURISMO-IA:", error);
   }
 }
 
-function restoreConversation() {
+function readSavedConversation() {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(HISTORY_KEY) || "[]");
-    if (!Array.isArray(saved) || !saved.length) return;
+    const current = localStorage.getItem(HISTORY_KEY);
+    if (current) {
+      const parsed = JSON.parse(current);
+      if (Array.isArray(parsed)) return { version: 2, context: null, messages: parsed };
+      if (parsed && Array.isArray(parsed.messages)) return parsed;
+    }
+  } catch (error) {
+    console.warn("No se pudo leer el historial persistente:", error);
+  }
+
+  // Migración transparente del historial de la versión 2.3.x (sessionStorage).
+  try {
+    const legacy = JSON.parse(sessionStorage.getItem(LEGACY_HISTORY_KEY) || "null");
+    if (Array.isArray(legacy) && legacy.length) {
+      const migrated = {
+        version: 3,
+        updatedAt: new Date().toISOString(),
+        context: null,
+        messages: legacy
+      };
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(migrated));
+      sessionStorage.removeItem(LEGACY_HISTORY_KEY);
+      return migrated;
+    }
+  } catch (error) {
+    console.warn("No se pudo migrar el historial anterior:", error);
+  }
+  return null;
+}
+
+function restoreConversation() {
+  const saved = readSavedConversation();
+  if (!saved || !Array.isArray(saved.messages) || !saved.messages.length) return;
+
+  try {
+    const savedContext = saved.context || {};
+    const year = Number(savedContext.year);
+    if (Number.isInteger(year) && curriculumData.years[String(year)]) {
+      selectedYear = year;
+      document.querySelectorAll("[data-year]").forEach(button => {
+        button.classList.toggle("active", Number(button.dataset.year) === selectedYear);
+      });
+      updateSubjects();
+    }
+
+    if (savedContext.subject && [...subject.options].some(option => option.value === savedContext.subject)) {
+      subject.value = savedContext.subject;
+      updateSummary();
+      context.textContent = `${selectedYear}.º año · ${subject.value}`;
+    }
+
+    if (savedContext.profile && [...profile.options].some(option => option.value === savedContext.profile)) {
+      profile.value = savedContext.profile;
+      profile.dispatchEvent(new Event("change"));
+    }
+    if (savedContext.mode && [...mode.options].some(option => option.value === savedContext.mode)) {
+      mode.value = savedContext.mode;
+    }
+
+    const validMessages = saved.messages
+      .filter(item => item && ["user", "assistant"].includes(item.role) && typeof item.text === "string")
+      .slice(-HISTORY_LIMIT);
+    if (!validMessages.length) return;
+
     messages.replaceChildren();
-    saved.slice(-HISTORY_LIMIT).forEach(item => {
-      if (item && ["user", "assistant"].includes(item.role) && typeof item.text === "string") {
-        addMessage(item.role, item.text, { silent: true });
+    validMessages.forEach(item => {
+      const message = addMessage(item.role, item.text, { silent: true });
+      if (item.context) message.dataset.context = JSON.stringify(item.context);
+      if (item.role === "assistant" && item.exportable) {
+        message.dataset.exportable = "true";
+        addExportActions(message, item.text, item.context || savedContext);
       }
     });
     messages.scrollTop = messages.scrollHeight;
+    // Actualiza el formato guardado y completa la migración si venía de una versión anterior.
+    persistConversation();
   } catch (error) {
     console.warn("No se pudo recuperar el historial:", error);
-    sessionStorage.removeItem(HISTORY_KEY);
   }
 }
 
@@ -658,7 +759,8 @@ function clearConversation() {
   welcome.className = "reply";
   welcome.innerHTML = "<b>¡Hola! Bienvenido/a a TURISMO IA.</b><p>Elegí tu año y espacio curricular. Después escribí qué necesitás aprender, investigar o preparar.</p>";
   messages.appendChild(welcome);
-  sessionStorage.removeItem(HISTORY_KEY);
+  localStorage.removeItem(HISTORY_KEY);
+  sessionStorage.removeItem(LEGACY_HISTORY_KEY);
 }
 
 function setBusy(busy) {
@@ -678,6 +780,7 @@ async function sendQuestion(question) {
   };
   setBusy(true);
   const pending = addMessage("assistant", "Estoy preparando una respuesta. Un momento, por favor…");
+  pending.dataset.pending = "true";
   persistConversation();
   try {
     let data = null;
@@ -729,6 +832,9 @@ async function sendQuestion(question) {
 
     if (!data) throw lastError || new Error("No se pudo completar la consulta.");
 
+    pending.dataset.pending = "false";
+    pending.dataset.exportable = "true";
+    pending.dataset.context = JSON.stringify(getConversationContext());
     pending.replaceChildren();
     pending.dataset.rawText = data.answer;
     renderAnswer(pending, data.answer);
@@ -738,9 +844,10 @@ async function sendQuestion(question) {
       warning.textContent = "Atención: Gemini indicó que esta respuesta podría estar incompleta. Revisala antes de utilizarla o exportarla.";
       pending.appendChild(warning);
     }
-    addExportActions(pending, data.answer, data);
+    addExportActions(pending, data.answer, { ...data, ...getConversationContext(), year: `${selectedYear}.º año` });
     persistConversation();
   } catch (error) {
+    pending.dataset.pending = "false";
     pending.replaceChildren();
     pending.dataset.rawText = `No se pudo obtener la respuesta. ${error.name === "AbortError" ? "La consulta superó el tiempo de espera." : error.message}`;
     const title = document.createElement("strong"); title.textContent = "No se pudo obtener la respuesta.";
@@ -758,11 +865,13 @@ document.querySelectorAll("[data-year]").forEach(button => {
     selectedYear = Number(button.dataset.year);
     document.querySelectorAll("[data-year]").forEach(item => item.classList.toggle("active", item === button));
     updateSubjects();
+    if (messages.querySelector('[data-role="user"], [data-role="assistant"]')) persistConversation();
   });
 });
 subject.addEventListener("change", () => {
   context.textContent = `${selectedYear}.º año · ${subject.value}`;
   updateSummary();
+  if (messages.querySelector('[data-role="user"], [data-role="assistant"]')) persistConversation();
 });
 profile.addEventListener("change", () => {
   if (profile.value === "docente" && ![...mode.options].some(option => option.value === "Planificar una propuesta docente")) {
@@ -771,6 +880,11 @@ profile.addEventListener("change", () => {
     option.textContent = "Planificar una propuesta docente";
     mode.appendChild(option);
   }
+  if (messages.querySelector('[data-role="user"], [data-role="assistant"]')) persistConversation();
+});
+
+mode.addEventListener("change", () => {
+  if (messages.querySelector('[data-role="user"], [data-role="assistant"]')) persistConversation();
 });
 form.addEventListener("submit", async event => {
   event.preventDefault();
