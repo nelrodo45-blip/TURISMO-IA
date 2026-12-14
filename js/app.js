@@ -266,7 +266,7 @@ function renderAnswer(container, text) {
 
     // Listas con viñetas y listas numeradas.
     const bullet = line.match(/^[-*+•]\s+(.+)$/);
-    const numbered = line.match(/^\d+[.)]\s+(.+)$/);
+    const numbered = line.match(/^(\d+)[.)]\s+(.+)$/);
 
     if (bullet || numbered) {
       closeParagraph();
@@ -279,7 +279,8 @@ function renderAnswer(container, text) {
       }
 
       const item = document.createElement("li");
-      appendInline(item, (bullet || numbered)[1]);
+      if (numbered) item.dataset.listNumber = numbered[1];
+      appendInline(item, (bullet || numbered)[numbered ? 2 : 1]);
       list.appendChild(item);
       continue;
     }
@@ -299,7 +300,7 @@ function buildExportDocument(contentNode, title, metadata = {}) {
     wrapper.style.width = "100%";
   });
   const styles = `
-    @page { size: A4; margin: 18mm 16mm 19mm; @bottom-center { content: "TURISMO-IA · Página " counter(page); color: #526A7B; font: 8pt Arial, sans-serif; } }
+    @page { size: A4; margin: 18mm 16mm 19mm; @bottom-center { content: "TURISMO-IA · Página " counter(page) " de " counter(pages); color: #526A7B; font: 8pt Arial, sans-serif; } }
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
     body { font-family: Arial, Helvetica, sans-serif; color: #24364B; line-height: 1.5; font-size: 10.5pt; }
@@ -399,9 +400,15 @@ function wordBlock(node) {
   if (tag === "p") return wordParagraph([...node.childNodes].map(n => wordInline(n)).join(""));
   if (tag === "blockquote") return wordParagraph([...node.childNodes].map(n => wordInline(n)).join(""), { style: "Quote" });
   if (tag === "pre") return wordParagraph(wordRun(node.textContent || "", { color: "40545F" }), { style: "CodeBlock" });
-  if (tag === "ul" || tag === "ol") {
-    const numId = tag === "ol" ? 2 : 1;
-    return [...node.children].map(li => wordParagraph([...li.childNodes].map(n => wordInline(n)).join(""), { numbering: numId })).join("");
+  if (tag === "ul") {
+    return [...node.children].map(li => wordParagraph(wordRun("• ", { color: "245B83", bold: true }) + [...li.childNodes].map(n => wordInline(n)).join(""), { indent: 360 })).join("");
+  }
+  if (tag === "ol") {
+    return [...node.children].map((li, index) => {
+      const number = li.dataset.listNumber || String(index + 1);
+      const prefix = wordRun(`${number}. `, { bold: true, color: "17365D" });
+      return wordParagraph(prefix + [...li.childNodes].map(n => wordInline(n)).join(""), { indent: 360 });
+    }).join("");
   }
   if (tag === "div" && node.classList.contains("table-scroll")) {
     const table = node.querySelector("table");
@@ -425,13 +432,18 @@ function wordTable(table) {
     5: [1450, 1650, 2500, 1700, 2060],
     6: [1250, 1450, 2050, 1500, 1550, 1560]
   };
-  const widths = widthSets[colCount] || Array.from({ length: colCount }, () => Math.floor(9360 / colCount));
+  const widths = widthSets[colCount] || (() => {
+    const base = Math.floor(9360 / colCount);
+    const result = Array.from({ length: colCount }, () => base);
+    result[result.length - 1] += 9360 - base * colCount;
+    return result;
+  })();
   const rowXml = rows.map((row, rowIndex) => {
     const cells = [...row.children];
     let cellXml = "";
     for (let i = 0; i < colCount; i++) {
       const cell = cells[i];
-      const isHeader = rowIndex === 0 && (cell?.tagName.toLowerCase() === "th" || table.querySelector("thead"));
+      const isHeader = rowIndex === 0 && (!!table.querySelector("thead") || cells.some(item => item.tagName.toLowerCase() === "th"));
       const content = cell ? [...cell.childNodes].map(n => wordInline(n, { bold: isHeader, color: isHeader ? "FFFFFF" : undefined })).join("") : wordRun("—");
       const shading = isHeader ? '<w:shd w:fill="17365D"/>' : (rowIndex % 2 ? '<w:shd w:fill="F1F6FA"/>' : "");
       const cellWidth = widths[i] || Math.floor(9360 / colCount);
@@ -554,7 +566,11 @@ function addExportActions(container, answerText, responseData = {}) {
     printWindow.document.close();
     printWindow.document.title = title;
     const doPrint = () => {
+      if (printWindow.closed) return;
       printWindow.focus();
+      printWindow.addEventListener("afterprint", () => {
+        // La ventana queda abierta para que el usuario pueda revisar el documento.
+      }, { once: true });
       printWindow.print();
     };
     if (printWindow.document.fonts && printWindow.document.fonts.ready) {
