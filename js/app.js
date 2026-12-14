@@ -303,7 +303,9 @@ function buildExportDocument(contentNode, title, metadata = {}) {
     @page { size: A4; margin: 18mm 16mm 19mm; @bottom-center { content: "TURISMO-IA · Página " counter(page) " de " counter(pages); color: #526A7B; font: 8pt Arial, sans-serif; } }
     * { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
-    body { font-family: Arial, Helvetica, sans-serif; color: #24364B; line-height: 1.5; font-size: 10.5pt; }
+    body { font-family: Arial, Helvetica, sans-serif; color: #24364B; line-height: 1.48; font-size: 10.5pt; }
+    main { width: 100%; }
+    main > .reply, main > .markdown-content { background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; max-width: none !important; }
     .institution { background: #17365D; color: #fff; border-bottom: 5px solid #80C7E8; padding: 15px 17px 13px; margin: 0 0 20px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .institution .brand { color: #fff; font-size: 21pt; font-weight: 800; letter-spacing: 1.2px; }
     .institution .school { color: #D9F0FC; font-size: 9pt; font-weight: 700; margin-top: 5px; letter-spacing: .25px; }
@@ -311,9 +313,12 @@ function buildExportDocument(contentNode, title, metadata = {}) {
     h1 { color: #17365D; font-size: 20pt; line-height: 1.2; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 2px solid #80C7E8; }
     h2,h3,h4,h5,h6 { color: #245B83; line-height: 1.25; margin: 16px 0 7px; page-break-after: avoid; break-after: avoid; }
     h2 { font-size: 16pt; } h3 { font-size: 13pt; } h4 { font-size: 11.5pt; }
-    p { margin: 6px 0 9px; orphans: 3; widows: 3; }
+    p { margin: 6px 0 9px; orphans: 3; widows: 3; break-inside: avoid; }
     ul,ol { padding-left: 23px; margin: 7px 0 12px; }
-    li { margin: 4px 0; padding-left: 2px; }
+    li { margin: 4px 0; padding-left: 2px; break-inside: avoid; }
+    h1,h2,h3,h4,h5,h6 { break-after: avoid-page; page-break-after: avoid; }
+    .table-scroll, blockquote, pre { break-inside: avoid-page; }
+    .metadata div { line-height: 1.45; }
     .metadata { background: #EEF7FC; border: 1px solid #C8E3F1; border-left: 5px solid #2877A8; padding: 11px 13px; margin: 13px 0 20px; font-size: 9pt; page-break-inside: avoid; break-inside: avoid; }
     .metadata div { margin: 3px 0; }
     .table-scroll { width: 100%; overflow: visible; margin: 12px 0 15px; }
@@ -328,8 +333,12 @@ function buildExportDocument(contentNode, title, metadata = {}) {
     code,pre { background: #F1F5F8; white-space: pre-wrap; overflow-wrap: anywhere; font-family: Consolas, monospace; }
     pre { padding: 10px; border: 1px solid #D6E2EA; }
     a { color: #245B83; text-decoration: underline; }
-    .footer { border-top: 2px solid #80C7E8; margin-top: 25px; padding-top: 8px; color: #526A7B; font-size: 8pt; }
-    @media print { a { color: #245B83; } }
+    .footer { border-top: 2px solid #80C7E8; margin-top: 25px; padding-top: 8px; color: #526A7B; font-size: 8pt; break-inside: avoid; }
+    @media print {
+      html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      a { color: #245B83; }
+      .answer-actions, .export-actions, .completion-warning { display: none !important; }
+    }
   `;
   const meta = [
     `<div><b>Año:</b> ${escapeHtml(metadata.year || `${selectedYear}.º`)}</div>`,
@@ -373,6 +382,7 @@ function wordParagraph(text, options = {}) {
   if (options.style) pPr.push(`<w:pStyle w:val="${options.style}"/>`);
   if (options.align) pPr.push(`<w:jc w:val="${options.align}"/>`);
   if (options.keep) pPr.push("<w:keepNext/>");
+  if (options.keepLines) pPr.push("<w:keepLines/>");
   if (options.indent) pPr.push(`<w:ind w:left="${options.indent}"/>`);
   if (options.numbering) pPr.push(`<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${options.numbering}"/></w:numPr>`);
   return `<w:p>${pPr.length ? `<w:pPr>${pPr.join("")}</w:pPr>` : ""}${text || "<w:r><w:t></w:t></w:r>"}</w:p>`;
@@ -397,17 +407,17 @@ function wordBlock(node) {
     const level = Math.min(3, Number(tag.slice(1)) - 2);
     return wordParagraph([...node.childNodes].map(n => wordInline(n, { bold: true, color: "245B83" })).join(""), { style: `Heading${Math.max(1, level)}`, keep: true });
   }
-  if (tag === "p") return wordParagraph([...node.childNodes].map(n => wordInline(n)).join(""));
-  if (tag === "blockquote") return wordParagraph([...node.childNodes].map(n => wordInline(n)).join(""), { style: "Quote" });
+  if (tag === "p") return wordParagraph([...node.childNodes].map(n => wordInline(n)).join(""), { keepLines: true });
+  if (tag === "blockquote") return wordParagraph([...node.childNodes].map(n => wordInline(n)).join(""), { style: "Quote", keepLines: true });
   if (tag === "pre") return wordParagraph(wordRun(node.textContent || "", { color: "40545F" }), { style: "CodeBlock" });
   if (tag === "ul") {
-    return [...node.children].map(li => wordParagraph(wordRun("• ", { color: "245B83", bold: true }) + [...li.childNodes].map(n => wordInline(n)).join(""), { indent: 360 })).join("");
+    return [...node.children].map(li => wordParagraph(wordRun("• ", { color: "245B83", bold: true }) + [...li.childNodes].map(n => wordInline(n)).join(""), { indent: 360, keepLines: true })).join("");
   }
   if (tag === "ol") {
     return [...node.children].map((li, index) => {
       const number = li.dataset.listNumber || String(index + 1);
       const prefix = wordRun(`${number}. `, { bold: true, color: "17365D" });
-      return wordParagraph(prefix + [...li.childNodes].map(n => wordInline(n)).join(""), { indent: 360 });
+      return wordParagraph(prefix + [...li.childNodes].map(n => wordInline(n)).join(""), { indent: 360, keepLines: true });
     }).join("");
   }
   if (tag === "div" && node.classList.contains("table-scroll")) {
@@ -456,6 +466,15 @@ function wordTable(table) {
   return `<w:tbl><w:tblPr><w:tblW w:w="9360" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblBorders><w:top w:val="single" w:sz="5" w:color="B8CBD8"/><w:left w:val="single" w:sz="5" w:color="B8CBD8"/><w:bottom w:val="single" w:sz="5" w:color="B8CBD8"/><w:right w:val="single" w:sz="5" w:color="B8CBD8"/><w:insideH w:val="single" w:sz="5" w:color="B8CBD8"/><w:insideV w:val="single" w:sz="5" w:color="B8CBD8"/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="90" w:type="dxa"/><w:start w:w="100" w:type="dxa"/><w:bottom w:w="90" w:type="dxa"/><w:end w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${grid}</w:tblGrid>${rowXml}</w:tbl>`;
 }
 
+function wordInfoTable(info) {
+  const rows = info.map(([label, value]) => {
+    const left = `<w:tc><w:tcPr><w:tcW w:w="2600" w:type="dxa"/><w:shd w:fill="EAF4FA"/><w:vAlign w:val="center"/></w:tcPr>${wordParagraph(wordRun(label, { bold: true, color: "17365D", size: 18 }), { keepLines: true })}</w:tc>`;
+    const right = `<w:tc><w:tcPr><w:tcW w:w="6760" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>${wordParagraph(wordRun(value, { color: "263746", size: 18 }), { keepLines: true })}</w:tc>`;
+    return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${left}${right}</w:tr>`;
+  }).join("");
+  return `<w:tbl><w:tblPr><w:tblW w:w="9360" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="single" w:sz="6" w:color="C8E3F1"/><w:left w:val="single" w:sz="6" w:color="C8E3F1"/><w:bottom w:val="single" w:sz="6" w:color="C8E3F1"/><w:right w:val="single" w:sz="6" w:color="C8E3F1"/><w:insideH w:val="single" w:sz="4" w:color="D7E8F1"/><w:insideV w:val="single" w:sz="4" w:color="D7E8F1"/></w:tblBorders><w:tblCellMar><w:top w:w="95" w:type="dxa"/><w:start w:w="130" w:type="dxa"/><w:bottom w:w="95" w:type="dxa"/><w:end w:w="130" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="2600"/><w:gridCol w:w="6760"/></w:tblGrid>${rows}</w:tbl>`;
+}
+
 async function buildRealDocx(contentNode, title, metadata = {}) {
   if (!window.JSZip) throw new Error("No se pudo cargar el componente para generar Word. Revisá tu conexión a Internet y volvé a intentarlo.");
   const clone = contentNode.cloneNode(true);
@@ -468,11 +487,9 @@ async function buildRealDocx(contentNode, title, metadata = {}) {
     ["Tipo de acompañamiento", metadata.mode || mode.value || "No especificado"],
     ["Fecha de elaboración", today]
   ];
-  let body = wordParagraph(wordRun("TURISMO IA", { bold: true, color: "17365D", size: 34 }), { style: "Title" });
-  body += wordParagraph(wordRun("ESCUELA N.º 4-100 · VILLA 25 DE MAYO · SAN RAFAEL, MENDOZA", { bold: true, color: "2877A8", size: 19 }));
+  let body = wordParagraph(wordRun(title, { bold: true, color: "17365D", size: 30 }), { style: "Heading1", keep: true });
   body += wordParagraph(wordRun("Asistente educativo · Diseño y Programación: Profesor en Ciencias de la Computación · Nelson Garro", { color: "526A7B", size: 16 }));
-  body += wordParagraph(wordRun(title, { bold: true, color: "17365D", size: 30 }), { style: "Heading1", keep: true });
-  info.forEach(([label, value]) => { body += wordParagraph(wordRun(`${label}: `, { bold: true, color: "17365D" }) + wordRun(value)); });
+  body += wordInfoTable(info);
   body += wordParagraph(wordRun(" "));
   body += [...clone.childNodes].map(wordBlock).join("");
   body += wordParagraph(wordRun("Documento generado con TURISMO IA · Escuela N.º 4-100 «Villa 25 de Mayo»", { color: "60727D", size: 16 }), { style: "FooterText" });
@@ -503,7 +520,7 @@ async function buildRealDocx(contentNode, title, metadata = {}) {
   word.file("document.xml", documentXml);
   word.file("styles.xml", stylesXml);
   word.file("numbering.xml", numberingXml);
-  word.file("header1.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="12" w:color="80C7E8" w:space="5"/></w:pBdr></w:pPr><w:r><w:rPr><w:b/><w:color w:val="17365D"/><w:sz w:val="18"/></w:rPr><w:t>TURISMO-IA · ESCUELA N.º 4-100 · VILLA 25 DE MAYO</w:t></w:r></w:p></w:hdr>`);
+  word.file("header1.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:shd w:val="clear" w:color="auto" w:fill="17365D"/><w:spacing w:before="70" w:after="70"/><w:ind w:left="120" w:right="120"/><w:pBdr><w:bottom w:val="single" w:sz="16" w:color="80C7E8" w:space="5"/></w:pBdr></w:pPr><w:r><w:rPr><w:b/><w:color w:val="FFFFFF"/><w:sz w:val="19"/></w:rPr><w:t>TURISMO-IA  ·  ESCUELA N.º 4-100  ·  VILLA 25 DE MAYO</w:t></w:r></w:p></w:hdr>`);
   word.file("footer1.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:jc w:val="center"/><w:pBdr><w:top w:val="single" w:sz="6" w:color="80C7E8" w:space="5"/></w:pBdr></w:pPr><w:r><w:rPr><w:color w:val="526A7B"/><w:sz w:val="16"/></w:rPr><w:t>Documento educativo institucional · Página </w:t></w:r><w:fldSimple w:instr="PAGE"><w:r><w:t>1</w:t></w:r></w:fldSimple></w:p></w:ftr>`);
   word.folder("_rels").file("document.xml.rels", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/></Relationships>`);
   zip.folder("docProps").file("core.xml", `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>${xmlEscape(title)}</dc:title><dc:creator>TURISMO IA · Escuela N.º 4-100</dc:creator><dc:subject>${xmlEscape(metadata.subject || subject.value || "")}</dc:subject></cp:coreProperties>`);
