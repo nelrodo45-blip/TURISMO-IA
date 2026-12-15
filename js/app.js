@@ -13,6 +13,14 @@ const messages = document.getElementById("messages");
 const form = document.getElementById("form");
 const questionInput = document.getElementById("question");
 const sendButton = form.querySelector("button");
+const teacherAccess = document.getElementById("teacher-access");
+const teacherKeyInput = document.getElementById("teacher-key");
+
+function updateTeacherAccess() {
+  const isTeacher = profile.value === "docente";
+  if (teacherAccess) teacherAccess.hidden = !isTeacher;
+  if (!isTeacher && teacherKeyInput) teacherKeyInput.value = "";
+}
 
 function loadCurriculum() {
   const embeddedData = document.getElementById("curriculum-data");
@@ -775,9 +783,16 @@ async function sendQuestion(question) {
     year: `${selectedYear}.º año`,
     subject: subject.value,
     profile: profile.value,
+    teacherKey: profile.value === "docente" ? (teacherKeyInput?.value || "").trim() : "",
     mode: mode.value,
     curriculum: currentCurriculumSummary()
   };
+  if (profile.value === "docente" && !(teacherKeyInput?.value || "").trim()) {
+    const notice = "Para utilizar el perfil docente, ingresá primero la clave de acceso proporcionada por la institución.";
+    addMessage("assistant", notice);
+    teacherKeyInput?.focus();
+    return;
+  }
   setBusy(true);
   const pending = addMessage("assistant", "Estoy preparando una respuesta. Un momento, por favor…");
   pending.dataset.pending = "true";
@@ -874,6 +889,7 @@ subject.addEventListener("change", () => {
   if (messages.querySelector('[data-role="user"], [data-role="assistant"]')) persistConversation();
 });
 profile.addEventListener("change", () => {
+  updateTeacherAccess();
   if (profile.value === "docente" && ![...mode.options].some(option => option.value === "Planificar una propuesta docente")) {
     const option = document.createElement("option");
     option.value = "Planificar una propuesta docente";
@@ -895,6 +911,11 @@ form.addEventListener("submit", async event => {
     summary.textContent = "Primero seleccioná un espacio curricular para contextualizar tu consulta.";
     return;
   }
+  if (profile.value === "docente" && !(teacherKeyInput?.value || "").trim()) {
+    alert("Para utilizar el perfil docente, ingresá primero la clave de acceso proporcionada por la institución.");
+    teacherKeyInput?.focus();
+    return;
+  }
   addMessage("user", question);
   persistConversation();
   questionInput.value = "";
@@ -906,6 +927,7 @@ if (clearHistoryButton) clearHistoryButton.addEventListener("click", clearConver
 
 try { loadCurriculum();
   restoreConversation();
+  updateTeacherAccess();
 }
 catch (error) {
   subject.disabled = true;
